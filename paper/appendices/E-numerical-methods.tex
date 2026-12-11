@@ -79,10 +79,12 @@ rounded to the nearest grid point. The increment $M_{\mathrm H}-M_{\mathrm H,*}$
 has diagonal entries at least $h_{\mathrm{grid}}$ and off-diagonal
 modulus at most $h_{\mathrm{grid}}/\sqrt8$, so
 $M_{\mathrm H}-M_{\mathrm H,*}\succ0$ and the global Holevo bound is
-preserved. Normalising exactly by $\kappa_{\mathrm H}=(M_{\mathrm H})_{22}$
-without a second rounding gives $M$, $(a,\delta)$ and $\tau$, with
-$\tau\ge\mu_0\kappa_+(14)+b_{\mathrm{rec}}$ and $\bar\chi$ rounded
-upward. By Lemma~\ref{lem:quadratic-score} and
+preserved. Writing $\mu_0=\mu_{g_0}$ for the design mean score, rounding
+the weighted threshold $\kappa_{\mathrm H}(\mu_0\kappa_+(14)+b_{\mathrm{rec}})$
+upward on the $h_{\mathrm{grid}}$-grid, and then normalising exactly by
+$\kappa_{\mathrm H}=(M_{\mathrm H})_{22}$ without a second rounding gives
+$M$, $(a,\delta)$ and $\tau$, with $\bar\chi$ rounded upward on the same
+grid. By Lemma~\ref{lem:quadratic-score} and
 Lemma~\ref{lem:score-reconstruction}, the resulting honest statistical
 rejection probability is at most $e^{-14}+2e^{-49}<8.32\times10^{-7}$
 (before decoder failure), and every plotted operating point obeys

@@ -2,7 +2,7 @@
 
 *Finite-key security of Gaussian-modulated CVQKD without active symmetrisation* — Anthony Leverrier (Inria Paris, France; 11 December 2026).
 
-- **Compiled PDF:** [`CVQKD_v0_36.pdf`](CVQKD_v0_36.pdf) (33 pages)
+- **Compiled PDF:** [`CVQKD_v0_36.pdf`](CVQKD_v0_36.pdf) (34 pages)
 - **Main TeX entry:** [`paper.tex`](paper.tex)
 - **License:** [CC BY 4.0](../LICENSE-PAPER)
 
