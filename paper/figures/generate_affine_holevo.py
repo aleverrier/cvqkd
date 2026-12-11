@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 OUT = Path(__file__).resolve().parent
-BASE = OUT / "affine-holevo"
+BASE = OUT / "affine-holevo-plot"
 
 
 def thermal_entropy(occupation):

@@ -123,4 +123,4 @@ cd paper
 sh build.sh
 ```
 
-This compiles `paper/paper.tex` cleanly with zero LaTeX warnings to `paper/paper.pdf` (33 pages), matching `paper/CVQKD_v0_36.pdf`.
+This compiles `paper/paper.tex` cleanly with zero LaTeX warnings to `paper/paper.pdf` (34 pages), matching `paper/CVQKD_v0_36.pdf`.

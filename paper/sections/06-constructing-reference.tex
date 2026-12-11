@@ -21,7 +21,7 @@ modes, and let $I_E$ be the identity on Eve's system. Define
  \rho_{ABE}^{\le K}=(P_K\otimes I_E)\rho_{ABE}(P_K\otimes I_E).
 \]
 Appendix~\ref{app:cutoff-proof} proves that replacing $\rho_{ABE}$ with
-$\rho_{ABE}^{\le K}$ changes the subnormalised accepted output by at most
+$\rho_{ABE}^{\le K}$ changes the subnormalised output on $\mathcal A$ by at most
 $2\sqrt q$ in trace norm, where $q$ (Appendix~\ref{app:constants}) bounds
 the probability of passing the energy test for inputs supported on more
 than $K$ photons. We may therefore work with $\rho_{ABE}^{\le K}$ and
@@ -58,8 +58,8 @@ patterns with at most $K$ photons contribute. The state $|\Psi\rangle_{ABE_0}$ i
 $W_U\otimes\overline{W_U}$.
 
 The purification and the flagged extension have the same $AB$ marginal.
-As shown in Appendix~\ref{app:recovery}, projecting onto the $K$-photon
-subspace of $E_0$ extends the purification recovery channel to a
+As shown in Appendix~\ref{app:recovery}, projecting onto the
+at-most-$K$-photon subspace of $E_0$ extends the purification recovery channel to a
 completely positive, trace-nonincreasing operation $\widehat{\mathcal R}$
 from all of $E_0$ to $E\mathfrak T$ such that
 \[
@@ -120,9 +120,10 @@ without normalising $v$.
 The squared norm of $|v_\Lambda^0(x,y)\rangle$ is the joint
 outcome density, and $[v_\Lambda^0(x,y)]$ is the corresponding
 unnormalised conditional state on $E_0$. The indicator
-$\boldsymbol1_{\mathcal A}$ keeps precisely the accepted outcomes.
+$\boldsymbol1_{\mathcal A}$ keeps precisely the outcomes passing the
+idealised optical test $\mathcal A$.
 
-By linearity, the accepted conditional vector of the full purification is
+By linearity, the $\mathcal A$-restricted conditional vector of the full purification is
 \[
  |v_\Psi(x,y)\rangle
    =\int a_\Psi(\Lambda)|v_\Lambda(x,y)\rangle\,d\nu_\eta(\Lambda).
@@ -186,7 +187,7 @@ the Gaussian product structure and the definition of $\Gamma$ give
  S(\rho_{E_0}^{\Lambda})-S(\rho_{E_0\mid y}^{\Lambda})
    =n\chi(g(\Lambda))\le n\bar\chi.
 \]
-Before restriction to the acceptance event $\mathcal A$, the $YE_0$ density at $y$ is
+Before restriction to the optical test event $\mathcal A$, the $YE_0$ density at $y$ is
 $\gamma_{s_\Lambda}(y)\rho_{E_0\mid y}^{\Lambda}$. The operator bound we want to prove therefore compares this conditional state with the average state
 $\rho_{E_0}^{\Lambda}$. Such a comparison is stronger than the entropy
 bound: for a unit eigenvector $|e_i\rangle$ of $\rho_{E_0}^{\Lambda}$
@@ -256,7 +257,7 @@ We finally define
    =F_\Lambda G_{\Lambda,y}|v_\Lambda(x,y)\rangle
  \qquad\bigl(g(\Lambda)\in\Gamma\bigr).
 \]
-Dropping the acceptance restriction when integrating
+Dropping the indicator $\boldsymbol1_{\mathcal A}$ when integrating
 the positive density gives
 \[
  \begin{aligned}
@@ -292,7 +293,7 @@ estimates in~\eqref{eq:sketch-component-targets}.
 \label{v024:04-sketch:s5}\label{rev:return-records}
 We now use the two component estimates to construct one approximation
 for the full purification, then transfer it to the original data.
-The accepted heterodyne output of $|\Psi\rangle$ is
+The $\mathcal A$-restricted heterodyne output of $|\Psi\rangle$ is
 \[
  \Psi_{XYE_0}^{\mathcal A}
    =\int[x,y]_{XY}\otimes[v_\Psi(x,y)]\,dx\,dy.
@@ -376,8 +377,8 @@ The two conclusions are
 
 We have obtained both bounds for the measured purification on $XYE_0$.
 We now transfer them to the original, possibly non-symmetric data and
-Eve's system $E$. Write $\rho_{XYE}^{\le K,\mathcal A}$ for the accepted
-heterodyne output of the truncated original input $\rho_{ABE}^{\le K}$,
+Eve's system $E$. Write $\rho_{XYE}^{\le K,\mathcal A}$ for the
+$\mathcal A$-restricted heterodyne output of the truncated original input $\rho_{ABE}^{\le K}$,
 without renormalising. It retains the original correlations with $E$;
 $\Psi_{XYE_0}^{\mathcal A}$ comes from the invariant purification on
 $ABE_0$.

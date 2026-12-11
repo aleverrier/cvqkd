@@ -110,7 +110,7 @@ def holevo_gradient_bits_dec(
 # ---------------------------------------------------------------------------
 
 _GL_X, _GL_W = np.polynomial.legendre.leggauss(48)
-_GH_X, _GH_W = np.polynomial.hermite.hermgauss(64)
+_GH_X, _GH_W = np.polynomial.hermite.hermgauss(128)
 
 
 def _quad_gl(func, a: float, b: float, panels: int = 24) -> float:

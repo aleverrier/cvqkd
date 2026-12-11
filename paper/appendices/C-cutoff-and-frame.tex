@@ -209,8 +209,10 @@ By the beta--binomial identity~\cite[Eq.~(8.17.5)]{DLMF},
 \begin{align}\label{eq:beta-binomial}
  1-I_\eta(K+1,n-3)&=\Prob\{\mathrm{Bin}(n+K-3,\eta)\le K\},
 \end{align}
-which is nondecreasing in $K$. Bounding each of the $k+1\le K+1$ summands
-by its value at $K$ yields
+which is nondecreasing in $K$. Since $j\le k\le K$ and $k-j\le K$,
+bounding each polynomial factor separately by $(n+K-1)(n+K-2)$, using
+monotonicity of $1-I_\eta(j+1,n-3)$ in $j$, and summing over the
+$k+1\le K+1$ terms yields
 $\|\Pi_k(I_{\mathcal P_n}-A_\eta)\Pi_k\|_{\mathrm{op}}\le\Tr[\Pi_k(I_{\mathcal P_n}-A_\eta)\Pi_k]\le\epsDF$.
 Since $A_\eta$ preserves each sector $\mathcal P_{n,k}$, summing over
 $k\le K$ gives $A_\eta\ge(1-\epsDF)\Pi_{\le K}$, and dividing by
