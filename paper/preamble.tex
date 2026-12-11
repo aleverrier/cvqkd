@@ -1,0 +1,62 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm,booktabs,array}
+\usepackage{enumitem,needspace,xurl,graphicx,placeins}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{2pt}
+\setlist[enumerate]{leftmargin=*,itemsep=3pt,topsep=5pt}
+\allowdisplaybreaks[2]
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb C}\newcommand{\R}{\mathbb R}\newcommand{\N}{\mathbb N}
+\newcommand{\Prob}{\mathbb P}\newcommand{\E}{\mathbb E}
+\newcommand{\Tr}{\operatorname{Tr}}\newcommand{\id}{\mathrm{id}}
+\newcommand{\Fock}{\mathcal F}\newcommand{\D}{\mathcal D}
+\newcommand{\ket}[1]{\lvert #1\rangle}\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\proj}[1]{\ket{#1}\bra{#1}}
+\newcommand{\norm}[1]{\lVert #1\rVert}\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\eps}{\varepsilon}\newcommand{\dd}{\,\mathrm d}
+\newcommand{\cDF}{c_{\mathrm{dF}}}\newcommand{\epsDF}{\eps_{\mathrm{dF}}}
+\newcommand{\epsA}{\eps_{\mathrm{amp}}}\newcommand{\epsPA}{\eps_{\mathrm{PA}}}
+\newcommand{\Tsa}[1]{\mathcal T_1(#1)_{\mathrm{sa}}}
+\newcommand{\epsred}{\varepsilon_{\mathrm{red}}}
+\newcommand{\Deltafin}{\Delta_{\mathrm{fin}}}
+\newcommand{\Mrec}{\mathsf M_{\mathrm{rec}}}
+\DeclareMathOperator{\diag}{diag}\DeclareMathOperator{\Rea}{Re}\DeclareMathOperator{\Ima}{Im}
+\DeclareMathOperator{\supp}{supp}\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Dmax}{D_{max}}
+\numberwithin{equation}{section}
+
+% Author comments (optional during drafting).
+\newcommand{\al}[1]{{\color{blue}[AL: #1]}}
+
+\hypersetup{
+  pdftitle={Finite-key security of Gaussian-modulated CVQKD without active symmetrisation},
+  pdfauthor={Anthony Leverrier}
+}
+\title{Finite-key security of Gaussian-modulated CVQKD\\without active symmetrisation}
+\author{Anthony Leverrier}
+\date{Version 0.36}
+
+% Publication typography.
+\usepackage[font=small,labelfont=bf]{caption}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=2000
+\setlength{\emergencystretch}{1em}
+
+% Vector diagrams.
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}

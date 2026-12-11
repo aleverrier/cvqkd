@@ -1,0 +1,205 @@
+\section{From a Gaussian reference to the final key}
+\label{sec:overview}\label{sec:security-goal}
+
+Figure~\ref{fig:proof-overview} summarises the proof of
+Theorem~\ref{thm:security}. Privacy amplification produces a secret key
+when the raw key has enough min-entropy given Eve and the public
+messages. We establish this min-entropy bound for a nearby state
+$\widetilde\rho$ and use its trace-norm distance from the actual state to
+control the security error. This section reduces Theorem~\ref{thm:security}
+to a single continuous-variable operator inequality before classical
+postprocessing (Proposition~\ref{prop:main-continuous-record}), which is
+proved in Section~\ref{sec:proof-strategy}. Throughout, a tilde marks
+states obtained from this auxiliary approximation, including after
+classical processing.
+
+\input{figures/proof-overview}
+
+\subsection{Acceptance events and correctness}
+\label{v024:03-security-goal:s1}
+
+We separate accepted runs according to whether the raw keys
+agree, writing $\mathsf{ok}=\mathsf{acc}\cap\{\widehat Z=Z\}$.
+The event
+$\mathcal A=\{e_A\le A_+,\ e_B\le B_+,\ T(X,Y)\le\tau\}$
+from~\eqref{eq:main-score-event} depends only on the optical data
+and is the event used in the security reduction.
+The reconstruction guarantee implies
+$\mathsf{ok}\subseteq\mathcal A$; see~\eqref{eq:good-acceptance}.
+The event $\mathcal A$ can also contain runs in which
+reconciliation fails and the protocol aborts.
+
+On $\mathsf{acc}\setminus\mathsf{ok}$, the distinct raw
+strings $Z$ and $\widehat Z$ have identical verification tags:
+$h_V^{\mathrm{ver}}(Z)=h_V^{\mathrm{ver}}(\widehat Z)$.
+Because the decoder does not use the verification seed $V$, the
+two-universal collision bound gives
+$\Prob(\mathsf{acc}\setminus\mathsf{ok})\le2^{-r}$~\cite[Theorem~2 and Sec.~6.1]{TL17},
+establishing the correctness claim in Theorem~\ref{thm:security}.
+
+It therefore suffices to bound Eve's information for the unnormalised
+measured state restricted to $\mathcal A$, which retains all blocks with
+$(X,Y)\in\mathcal A$ and sets all others to zero. Because
+$\mathsf{ok}\subseteq\mathcal A$, no run in $\mathsf{ok}$ is lost:
+applying the protocol's classical processing and restricting to
+$\mathsf{ok}$ reproduces the matching-key part of the actual accepted
+output, while the remaining accepted runs contribute at most $2^{-r}$ to
+the security error.
+
+\Needspace{10\baselineskip}
+\subsection{A Gaussian reference before reconciliation}
+\label{v024:03-security-goal:s2}\label{sec:operator-goal}\label{rev:intro-density}
+Let $X,Y$ denote the actual protocol records and $E$ Eve's
+quantum system, distinct from the auxiliary Gaussian purification
+$E_{\mathrm G}$ of Section~\ref{sec:gaussian-model}.
+Write $\rho_{XYE}^{\mathcal A}$ for the measured optical state restricted
+to $\mathcal A$.
+The approximation must retain Alice's data $X$, since her
+decoding and acceptance decisions depend on it.
+Because the protocol uses reverse reconciliation, we seek an operator
+bound on Bob's data $Y$ and Eve's system $E$, as stated
+in~\eqref{eq:main-reference-domination} below.
+
+The following proposition is the link between the optical proof and
+classical postprocessing.
+The quantity $b=n\bar\chi+\Deltafin$ is the Gaussian
+information bound plus its finite-size correction, and $\epsred$ bounds
+the trace-norm distance between the actual and auxiliary states, with
+$\Deltafin$ and $\epsred$ given in~\eqref{eq:main-penalties}.
+
+\begin{proposition}[Approximation with a Gaussian reference]
+\label{prop:main-continuous-record}
+Under the score and reduction-parameter assumptions of
+Section~\ref{sec:statistics} and Appendix~\ref{app:constants}, every allowed joint attack admits
+subnormalised states $\widetilde\rho_{XYE}$ and $R_{YE}$ such that
+\label{rev:operator-bound}
+\begin{subequations}\label{eq:v024-03-security-goal-05}
+\begin{align}
+ \|\rho_{XYE}^{\mathcal A}-\widetilde\rho_{XYE}\|_1
+    &\le\epsred,\label{eq:main-full-record}\\
+ \widetilde\rho_{YE}&\le2^bR_{YE}.
+                   \label{eq:main-reference-domination}
+\end{align}
+\end{subequations}
+The reference $R_{YE}$ is a mixture of products of isotropic Gaussian
+laws on $Y$ and subnormalised states on $E$.
+It can be written as
+\[
+ R_{YE}=\int\gamma_{s_\Lambda,Y}\otimes\sigma'_{\Lambda,E}\,
+              \mathrm d\nu(\Lambda).
+\]
+Here $\nu$ is a probability measure over Gaussian components (chosen as
+the truncated frame measure $\nu_\eta$ in Section~\ref{sec:proof-strategy}),
+$\gamma_{s_\Lambda,Y}$ is the classical state with isotropic Gaussian
+density~\eqref{eq:v024-03-security-goal-04} and width $s_\Lambda>0$,
+and $\sigma'_{\Lambda,E}$ is a subnormalised state on Eve's system.
+The common label $\Lambda$ allows the Gaussian width to be
+correlated with Eve.
+\end{proposition}
+
+Equation~\eqref{eq:main-full-record} allows us to prove
+security for $\widetilde\rho$ and then transfer the result to the actual
+output with an additional error of at most $\epsred$.
+The factor $2^b$ in
+\eqref{eq:main-reference-domination} gives a loss of at most $b$ bits
+when bounding the min-entropy of $Z$ given $\Mrec$ and Eve;
+the syndrome and verification tag incur separate leakage costs.
+
+\label{v024:03-security-goal:s3}\label{rev:operator-meaning}\label{rev:radial-reference}
+For a subnormalised classical--quantum state $\omega_{ZQ}$ on a finite
+classical register $Z$ and quantum side information $Q$, we use the
+conditional min-entropy
+\[
+ H_{\min}(Z\mid Q)_\omega
+ =-\log_2\inf\{\Tr\sigma_Q:\ \sigma_Q\ge0,\quad
+                    \omega_{ZQ}\le I_Z\otimes\sigma_Q\},
+\]
+where $I_Z$ is the identity and $\sigma_Q$ ranges over positive trace-class
+operators.
+
+Bob sends $(\Mrec,S,V,h_V^{\mathrm{ver}}(Z))$ in a single
+message.
+We account for $\Mrec$ first and then for the syndrome and
+verification tag.
+Write $\widetilde\rho^{\mathrm{rot}}$ for the auxiliary state
+after sampling $Z$ and forming the quantised rotations and block norms
+in $\Mrec$.
+For an isotropic Gaussian law on Bob's input $Y$, this map
+produces a uniform $2n$-bit target $Z$ independent of $\Mrec$
+(Lemma~\ref{lem:reference-law}).
+For the reference mixture, $Z$ is therefore uniform and
+independent of the joint system consisting of the announcement and Eve.
+Applying this map to the operator inequality
+\eqref{eq:main-reference-domination} therefore gives
+\[
+ H_{\min}(Z\mid\Mrec E)_{\widetilde\rho^{\mathrm{rot}}}\ge2n-b.
+\]
+This bound already accounts for all information revealed in
+the multidimensional reconciliation message $\Mrec$.
+Figure~\ref{fig:state-flow} follows the remaining processing through
+$\widetilde\rho^{\mathrm{rec}}$, $\widetilde\rho^{\mathrm{acc}}$ and
+$\widetilde\rho^{\mathrm{ok}}$; the next subsection accounts for its leakage.
+
+\input{figures/state-flow}
+
+\Needspace{10\baselineskip}
+\subsection{Public communication and key extraction}
+\label{v024:03-security-goal:s4}\label{rev:proof-hashing}
+\label{sec:entropy-target}\label{sec:entropy-reconciliation}\label{sec:entropy-acceptance}
+Write $Q_0$ for Eve and the public transcript before privacy
+amplification, and $F$ for the register containing the fresh public hashing
+seed $f$.
+The final side information appearing in
+\eqref{eq:security-criterion} is therefore $Q=Q_0F$.
+
+Let $\rho_{ZQ_0}^{\mathrm{ok}}$ be the actual state on $\mathsf{ok}$
+before privacy amplification. Applying the same classical processing to
+$\widetilde\rho_{XYE}$ yields $\widetilde\rho_{ZQ_0}^{\mathrm{ok}}$
+without increasing the trace distance. Because $\widetilde\rho_{XYE}$ has a nonnegative operator density
+$\widetilde\rho_E(x,y)\ge0$, restricting to the classical event
+$\mathsf{ok}$ before tracing out $(X,Y,\widehat Z)$ cannot increase the
+$(Z,Q_0)$ marginal and therefore preserves the operator upper bound. By the standard
+finite-message leakage chain rule~\cite[Eqs.~(19) and~(98)--(102)]{TL17},
+revealing the $m$-bit syndrome and $r$-bit verification tag reduces the
+min-entropy bound by at most $m+r$ bits, while the independent public
+verification seed and acceptance restriction incur no additional cost.
+Hence
+\begin{subequations}\label{eq:entropy-target}
+\begin{align}
+ \bigl\|\rho_{ZQ_0}^{\mathrm{ok}}
+       -\widetilde\rho_{ZQ_0}^{\mathrm{ok}}\bigr\|_1
+      &\le\epsred,\label{eq:entropy-target-distance}\\
+ H_{\min}(Z\mid Q_0)_{\widetilde\rho^{\mathrm{ok}}}
+      &\ge h:=2n-n\bar\chi-\Deltafin-m-r.
+      \label{eq:entropy-target-min}
+\end{align}
+\end{subequations}
+
+\label{sec:entropy-hashing}
+Quantum leftover hashing~\cite{LHL,BFS} now gives a secret key from the
+auxiliary state. Choose a hashing error parameter $0<\epsPA<1$.
+With an independent two-universal hash, the condition
+\begin{align}\label{eq:security-hashing-length}
+ \ell\le h-2\log_2(1/\epsPA)
+\end{align}
+ensures that the auxiliary joint-key output
+$\widetilde\rho_{K_AK_BQ}^{\mathrm{ok}}$ obeys
+\[
+ \frac12\left\|\widetilde\rho_{K_AK_BQ}^{\mathrm{ok}}
+  -\tau_{K_AK_B}^{\mathrm{ideal}}\otimes
+       \widetilde\rho_Q^{\mathrm{ok}}\right\|_1
+ \le\frac12\,2^{(\ell-h)/2}\le\frac{\epsPA}{2}.
+\]
+Replacing both the auxiliary state and its marginal by the actual ones
+costs $\epsred$ in total ($\epsred/2$ for each term by trace-distance
+contractivity and the triangle inequality). Adding the accepted runs
+with unequal raw keys proves Theorem~\ref{thm:security} with
+\begin{align}\label{eq:security-error-budget}
+ \eps=\epsred+2^{-r}+\epsPA/2.
+\end{align}
+Since the actual and ideal abort branches coincide identically and the
+accepted states remain unnormalised, the same bound holds for the
+complete prepare-and-measure output via source
+replacement~\cite{GCWTG03}. It remains to prove
+Proposition~\ref{prop:main-continuous-record}.
+\FloatBarrier

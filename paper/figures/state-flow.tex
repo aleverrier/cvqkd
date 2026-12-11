@@ -1,0 +1,14 @@
+\begin{figure}[!htbp]
+\centering
+\input{figures/state-flow-tikz}\par
+\caption{\textbf{Auxiliary states and acceptance events.}
+Bob sends $(\Mrec,S,V,t_{\mathrm{ver}})$ in one message, with $S=HZ$ and
+$t_{\mathrm{ver}}=h_V^{\mathrm{ver}}(Z)$ stored in register $T_{\mathrm{ver}}$;
+$Q_0=E\Mrec SVT_{\mathrm{ver}}C_{\mathrm{acc}}$ includes the public accept
+flag $C_{\mathrm{acc}}$, and $Q=Q_0F$ adds the hashing seed. The first
+two steps separate the analysis of $\Mrec$ from $(S,V,t_{\mathrm{ver}})$,
+retaining $(X,Y)$ through decoding and testing. The dashed arrow and boxes mark
+the proof-only selection of matching raw keys; no restriction is
+renormalised.}
+\label{fig:state-flow}
+\end{figure}

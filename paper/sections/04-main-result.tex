@@ -1,0 +1,151 @@
+\section{Main result and numerical key rates}\label{sec:security-rates}
+
+\subsection{Security criterion and finite-key theorem}
+\label{sec:theorem}\label{rev:security-goal}\label{v024:03-theorem:s2}\label{v024:security-theorem}
+
+Let $K_A,K_B$ be the final $\ell$-bit keys and let $Q$ contain Eve and
+the complete public transcript, including the privacy-amplification seed.
+Write $\mathsf{acc}$ for the event that the protocol accepts and Alice
+and Bob output their final keys. The accepted state
+$\rho_{K_AK_BQ}^{\mathrm{acc}}$ is the unnormalised restriction to this
+event and has trace $\Prob(\mathsf{acc})$. Its ideal version replaces the
+keys by a uniform matching pair $\tau_{K_AK_B}^{\mathrm{ideal}}$,
+independent of $Q$, while preserving the actual marginal on $Q$; abort
+outputs are copied unchanged.
+
+Write $\|A\|_1=\Tr\sqrt{A^\dagger A}$ for the trace norm. For a target
+security error $\eps>0$, correctness and secrecy are jointly expressed
+by~\cite{PortmannRenner22,TL17}
+\begin{align}\label{eq:security-criterion}
+ \frac12\bigl\|\rho_{K_AK_BQ}^{\mathrm{acc}}
+ -\tau_{K_AK_B}^{\mathrm{ideal}}\otimes\rho_Q^{\mathrm{acc}}\bigr\|_1
+ \le\eps.
+\end{align}
+
+For a smoothing parameter $t>0$ and a score-tail parameter $0<u<n/2$, our
+security reduction contributes a key-length correction $\Deltafin$ and an
+approximation error $\epsred$:
+\begin{align}\label{eq:main-penalties}
+ \begin{aligned}
+ \Deltafin&=\underbrace{\frac{(2+\sqrt2)\sqrt{nt}+t}{\ln2}}
+                  _{\displaystyle\Delta_{\mathrm{th}}}
+                   +\log_2\cDF,\\
+ \epsred&=2\sqrt q+2\sqrt{\cDF\max\{2e^{-t},e^{-u}\}}.
+ \end{aligned}
+\end{align}
+Here $q$ is the energy-cutoff tail and $\cDF$ is the Gaussian reduction
+coefficient; Appendix~\ref{app:constants} specifies them and the
+admissible reduction parameters.
+
+\Needspace{16\baselineskip}
+\begin{theorem}[Finite-key security]\label{thm:security}
+For the protocol of Section~\ref{sec:protocol}, the Holevo cap $\bar\chi$
+of~\eqref{eq:main-holevo-cap}, admissible reduction parameters as in
+Appendix~\ref{app:constants}, and $0<\epsPA<1$, an $\ell$-bit key
+satisfying
+\begin{align}\label{eq:key-length-compact}
+ \ell\le2n-n\bar\chi-m-r-\Deltafin-2\log_2(1/\epsPA)
+\end{align}
+satisfies, against every allowed joint attack,
+\begin{align}\label{eq:security-compact}
+ \frac12\bigl\|\rho_{K_AK_BQ}^{\mathrm{acc}}
+              -\tau_{K_AK_B}^{\mathrm{ideal}}\otimes\rho_Q^{\mathrm{acc}}\bigr\|_1
+ \le\epsred+2^{-r}+\epsPA/2.
+\end{align}
+The probability of acceptance with unequal final keys is at most $2^{-r}$.
+\end{theorem}
+
+The bound subtracts Eve's Gaussian information, public leakage and the
+finite-size corrections from the $2n$ raw bits. Under the scaling of
+Appendix~\ref{app:scaling}, $\Deltafin=O(\sqrt{n\log n})$, so its cost
+per signal vanishes asymptotically. Sections~\ref{sec:overview}
+and~\ref{sec:proof-strategy} prove Theorem~\ref{thm:security} for the
+complete prepare-and-measure output (via source
+replacement~\cite{GCWTG03}), using the technical ingredients derived in
+Appendices~\ref{app:holevo-score}--\ref{app:concentration}.
+
+\subsection{Numerical illustrations}\label{sec:numerics}
+We use a fibre-channel model with attenuation $0.2$ dB/km, modulation
+variance $V_A=2$ in shot-noise units, excess noise $\xi$ referred to the
+channel input, and security parameter $10^{-10}$. The assumed net
+reconciliation efficiency is $\beta_{\mathrm{net}}=0.90$ relative to the
+eight-dimensional reconciliation channel~\cite{MD,JKL11}, including
+finite-announcement and coding losses. Appendix~\ref{app:numerical-methods}
+gives the model and parameter choices. Rates are per signal in an
+accepted block.
+
+Figures~\ref{fig:rate-distance} and~\ref{fig:rate-noise} show the effects
+of block length and excess noise. Larger blocks reduce the finite-size
+costs; increasing noise lowers the rate and its range. At every plotted
+operating point, the parameter-estimation thresholds keep the honest
+statistical rejection probability below $10^{-6}$ before decoder failure
+(Appendix~\ref{app:numerical-methods}). The asymptotic reference uses
+the same optical and reconciliation model.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[clip,width=0.64\linewidth]{figures/score/block-length-rates.pdf}
+\caption{\textbf{Block-length dependence.} Secret-key rate bound $\ell/n$
+for $n=10^7,10^8,10^9$ and the asymptotic reference. The design uses
+$V_A=2$, input-referred excess noise $\xi=0.01$, attenuation $0.2$ dB/km,
+and assumed net reconciliation efficiency $\beta_{\mathrm{net}}=0.90$.
+Finite-key curves use security parameter $10^{-10}$. Rates are per signal
+in an accepted block; only positive bounds are shown on the logarithmic axis.}
+\label{fig:rate-distance}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[clip,width=0.64\linewidth]{figures/score/excess-noise-rates.pdf}
+\caption{\textbf{Excess-noise dependence.} Secret-key rate bound $\ell/n$
+at $n=10^8$ for input-referred excess noise $\xi=0,0.005,0.01,0.02$.
+The remaining design assumptions and rate conventions are those of
+Fig.~\ref{fig:rate-distance}.}
+\label{fig:rate-noise}
+\end{figure}
+
+\FloatBarrier
+\subsection{Key-rate budget}\label{sec:loss-budget}
+
+Table~\ref{tab:loss-budget} compares the asymptotic reference with the
+finite-block rate at $10$ km for $n=10^8$ and $\xi=0.01$, with the same
+assumptions as the figures. It separates the Holevo information at the
+design covariance, $\chi(g_0)$, from the additional cost of its confidence
+bound, $\bar\chi-\chi(g_0)$.
+The calculation uses the explicit upper bound $C\ge\cDF$ on the
+Gaussian reduction coefficient from~\eqref{eq:curve-tail-bounds}.
+
+\begin{table}[!htbp]
+\centering
+\caption{\textbf{Key-rate budget at $10$ km.} Contributions in bits per
+signal for the asymptotic reference and a block of $n=10^8$ signals,
+with $V_A=2$, $\xi=0.01$ and $\beta_{\mathrm{net}}=0.90$.
+The finite-block calculation uses security parameter $10^{-10}$.
+Negative entries are deductions from the raw-key rate.}
+\label{tab:loss-budget}
+\begin{tabular}{@{}p{0.62\linewidth}rr@{}}
+\toprule
+Contribution & Asymptotic & $n=10^8$\\
+\midrule
+Raw-key target & $2$ & $2$\\
+Syndrome leakage & $-1.40$ & $-1.40$\\
+Holevo information at the design covariance, $\chi(g_0)$ & $-0.347$ & $-0.347$\\
+Inflation of the Holevo bound, $\bar\chi-\chi(g_0)$ & --- & $-0.0252$\\
+Gaussian smoothing & --- & $-5.46\times10^{-3}$\\
+de Finetti reduction & --- & $-1.06\times10^{-6}$\\
+Verification tag & --- & $-3.60\times10^{-7}$\\
+Privacy amplification & --- & $-6.84\times10^{-7}$\\
+\midrule
+\textbf{Secret-key rate} & $\mathbf{0.253}$ & $\mathbf{0.222}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The finite-block rate retains about $88\%$ of the asymptotic reference.
+The largest additional loss comes from replacing the Holevo information
+at the design covariance by its confidence bound ($0.0252$ bits per
+signal), followed by Gaussian smoothing ($5.46\times10^{-3}$ bits per
+signal). By contrast, the de Finetti reduction, verification tag and
+privacy-amplification penalties are all of order $10^{-6}$ bits per
+signal or smaller.
+\FloatBarrier

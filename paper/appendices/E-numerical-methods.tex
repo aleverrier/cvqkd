@@ -1,0 +1,98 @@
+\section{Numerical model and evaluation}\label{app:numerical-methods}
+
+We record the channel model, reconciliation prescription, scalar tail
+bounds and parameters used for Figures~\ref{fig:rate-distance}--\ref{fig:rate-noise}
+and Table~\ref{tab:loss-budget}.
+
+\subsection{Channel model and eight-dimensional reconciliation rate}
+
+At fibre distance $d\ge0$ (in km) with attenuation $0.2$\,dB/km,
+modulation variance $V_A=2\lambda^2/(1-\lambda^2)$ and input-referred
+excess quadrature noise $\xi\ge0$, the channel transmittance and design
+moments $g_0(d)=(s_{A0},s_{B0},\Rea\zeta_0,\Ima\zeta_0)$ are
+\begin{align}\label{eq:v017-design-moments}
+ \begin{aligned}
+ \eta_{\mathrm{ch}}(d)&=10^{-0.02d},
+ &s_{A0}&=1+\frac{V_A}{2},\\
+ s_{B0}&=1+\frac{\eta_{\mathrm{ch}}(d)(V_A+\xi)}{2},
+ &\zeta_0&=\frac12\sqrt{\eta_{\mathrm{ch}}(d)V_A(V_A+2)}.
+ \end{aligned}
+\end{align}
+Conditional on Bob's outcome $Y$, Alice's outcome obeys
+$X=(\bar\zeta_0/s_{B0})Y+N_{\mathrm{cond}}$ with independent circular
+Gaussian noise of variance $v_c=s_{A0}-|\zeta_0|^2/s_{B0}$, giving
+signal-to-noise ratio
+$\mathrm{snr}=|\zeta_0|^2/(s_{B0}v_c)=\eta_{\mathrm{ch}}V_A/(2+\eta_{\mathrm{ch}}\xi)$.
+Under the eight-dimensional reconciliation rotation~\cite{MD,JKL11},
+each target bit in block $b$ sees a binary-input additive Gaussian noise
+channel of signal-to-noise ratio $\mathrm{snr}\,W_b/8$, where
+$W_b=2\|Y^{(b)}\|^2/s_{B0}\sim\chi^2_8$. With net reconciliation
+efficiency $\beta_{\mathrm{net}}=0.90$ (cf.\ Refs.~\cite{MPP22,POP26}),
+the information per optical signal, syndrome length and asymptotic
+reference rate are
+\begin{align}\label{eq:v017-reconciliation-information}
+ \begin{aligned}
+ I_8(\mathrm{snr})&=2\,\E_{W_b\sim\chi^2_8}C_{\mathrm{bin}}(\mathrm{snr}\,W_b/8),
+ &C_{\mathrm{bin}}(s)&=1-\E_{N\sim\mathcal N(0,1)}
+   \log_2\!\bigl(1+e^{-2s-2\sqrt{s}\,N}\bigr),\\
+ m&=\left\lceil n\bigl(2-\beta_{\mathrm{net}}I_8(\mathrm{snr})\bigr)\right\rceil,
+ &R_\infty(d)&=\max\{0,\beta_{\mathrm{net}}I_8(\mathrm{snr}(d))-\chi(g_0(d))\}.
+ \end{aligned}
+\end{align}
+
+\subsection{Tail bounds, rounding and parameter choices}
+
+Set $s=2n+K+1$, $N=n+K-3$ and $p=K/N$, and write
+$D(p\Vert\eta)=p\ln(p/\eta)+(1-p)\ln((1-p)/(1-\eta))$ for the binary
+relative entropy in nats. For $0<R<s$, $0<p<\eta<1$ and
+$\bar\eps_{\mathrm{dF}}<1$, standard Gamma and binomial Chernoff bounds
+combined with~\eqref{eq:beta-binomial} yield the explicit upper bounds
+\begin{align}\label{eq:curve-tail-bounds}
+ q&\le\bar q=e^{s-R+s\ln(R/s)},
+ &\epsDF&\le\bar\eps_{\mathrm{dF}}=B_{n,K}e^{-ND(p\Vert\eta)},
+ &C&=\frac{\mathfrak m_{n,\eta}}{1-\bar\eps_{\mathrm{dF}}}\ge\cDF.
+\end{align}
+
+The tangent coefficients $(c_*,M_{\mathrm H,*})$ of
+Appendix~\ref{app:score-coefficients} are taken at $\Sigma_0=\Sigma(g_0(d))$
+for $\xi>0$ and at the interior reference $\Sigma_*=\Sigma_0+n^{-1/2}I_2$
+for $\xi=0$. For numerical evaluation, they are rounded conservatively on
+a grid of step $h_{\mathrm{grid}}=10^{-12}$: $c_*$ is rounded upward,
+each diagonal entry of $M_{\mathrm H,*}$ is rounded upward plus one grid
+step, and each real/imaginary off-diagonal component is rounded to the
+nearest grid point. The increment $M_{\mathrm H}-M_{\mathrm H,*}$ then
+has diagonal entries at least $h_{\mathrm{grid}}$ and off-diagonal
+modulus at most $h_{\mathrm{grid}}/\sqrt8$, so
+$M_{\mathrm H}-M_{\mathrm H,*}\succ0$ and the global Holevo bound is
+preserved. Normalising exactly by $\kappa_{\mathrm H}=(M_{\mathrm H})_{22}$
+without a second rounding gives $M$, $(a,\delta)$ and $\tau$, with
+$\tau\ge\mu_0\kappa_+(14)+b_{\mathrm{rec}}$ and $\bar\chi$ rounded
+upward. By Lemma~\ref{lem:quadratic-score} and
+Lemma~\ref{lem:score-reconstruction}, the resulting honest statistical
+rejection probability is at most $e^{-14}+2e^{-49}<8.32\times10^{-7}$
+(before decoder failure), and every plotted operating point obeys
+$2\sqrt{\bar q}+2\sqrt{C\max\{2e^{-t},e^{-u}\}}+2^{-r}+\epsPA/2<10^{-10}$.
+
+\begin{table}[!htbp]
+\centering\small\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}p{0.29\linewidth}p{0.65\linewidth}@{}}
+\toprule
+Parameter & Value or design prescription\\\midrule
+Optics & $V_A=2$; ideal heterodyne; $0.2$ dB/km\\
+Block-length comparison & $n=10^7,10^8,10^9$; $\xi=0.01$\\
+Noise comparison & $n=10^8$; $\xi=0,0.005,0.01,0.02$\\
+Finite announcement & $\Delta_r=2^{-18}$, $J=2^{22}$, $r_{\max}=2^{16}$\\
+Photon cutoff & $K=\lceil n(A_++B_+-2+0.01)\rceil$\\
+Frame parameter & $o=K/n+0.1$, $\eta=o/(1+o)$\\
+Error allocation & $\eps_R=5\times10^{-11}$, $\epsPA=5\times10^{-11}$, $r=36$\\
+Analysis parameters & $t=\lceil\ln(8C/\eps_R^2)\rceil$, $u=\lceil\ln(48C/\eps_R^2)\rceil$\\
+Distance grid & $0$--$120$ km in $1$ km steps, $0.1$ km refinement near transitions\\
+Score coefficients & Tangent at $\Sigma_0$ ($\xi>0$) or $\Sigma_0+n^{-1/2}I_2$ ($\xi=0$); $h_{\mathrm{grid}}=10^{-12}$\\
+Energy and score tails & $A_+\ge s_{A0}\kappa_+(49)$, $B_+\ge s_{B0}\kappa_+(49)$; $v=14$\\
+\bottomrule
+\end{tabular}
+\caption{Parameters for the numerical illustrations. The coefficient bound
+$C\ge\cDF$ is defined in~\eqref{eq:curve-tail-bounds}.}
+\label{tab:curve-parameters}
+\end{table}
+\FloatBarrier

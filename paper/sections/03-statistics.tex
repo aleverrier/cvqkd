@@ -1,0 +1,196 @@
+\section{Optical symmetry and the Gaussian information bound}
+\label{sec:statistics}
+
+Before stating our main finite-key security theorem in
+Section~\ref{sec:security-rates}, we analyse Gaussian product states,
+which determine the asymptotic information bound at fixed
+covariance~\cite{NGA06,GPC06} and enter the general-attack reduction.
+Here we show how the single quadratic score~\eqref{eq:score} controls
+Eve's Holevo information for every Gaussian product state.
+Sections~\ref{sec:overview} and~\ref{sec:proof-strategy} then prove the
+full security theorem for arbitrary joint attacks.
+
+\subsection{The invariant test}
+\label{sec:optical-symmetry}
+We carry out the security analysis in the equivalent entanglement-based
+description of the protocol, with $n$ modes for Alice and $n$ for Bob,
+denoted by $A,B$~\cite{GCWTG03}. For an $n\times n$ unitary
+matrix $U\in U(n)$, consider passive interferometers that mix Alice's
+modes according to $U$ and Bob's modes according to its complex
+conjugate $\bar U$. Because Bob's heterodyne outcomes are conjugated in
+our convention~\eqref{eq:records}, these transformations act on the
+records as
+\begin{align}\label{eq:optical-data-action}
+ (X,Y)\longmapsto(UX,UY),\qquad U\in U(n).
+\end{align}
+These are virtual transformations used in the security analysis.
+This action preserves the uncentred empirical moments
+\begin{align}\label{eq:empirical}
+ e_A=\frac{\|X\|^2}{n},\qquad e_B=\frac{\|Y\|^2}{n},\qquad
+ e_{\mathrm{re}}+ie_{\mathrm{im}}=\frac{X^\dagger Y}{n},
+\end{align}
+and therefore leaves the protocol's score $T(X,Y)$ in~\eqref{eq:score}
+invariant. Comparing $Y$ with a linear prediction $aX$ while penalising
+Alice's energy by $\delta e_A$ yields an excess-noise proxy tailored to
+bound Eve's Holevo information. The coefficients $a$ and $\delta$ are
+chosen from a tangent bound at the intended operating point, as explained
+in Section~\ref{sec:gaussian-affine}.
+
+To interpret the score, consider a memoryless phase-insensitive Gaussian
+channel with power transmittance $\eta_{\mathrm{ch}}$ and input-referred
+excess quadrature noise $\xi$. Such a channel attenuates coherent amplitudes
+by $\sqrt{\eta_{\mathrm{ch}}}$ and adds isotropic Gaussian noise.
+The data obey $Y_i=\lambda\sqrt{\eta_{\mathrm{ch}}}\,X_i+N_i$, where
+$N_i$ is centred Gaussian noise independent of $X_i$, with
+$\E|N_i|^2=1+\eta_{\mathrm{ch}}\xi/2$. Since
+$\E|X_i|^2=1+V_A/2$, the mean score is
+\begin{align}\label{eq:gaussian-channel-score}
+ \E T
+ &=1+\frac{\eta_{\mathrm{ch}}\xi}{2}
+ +\left(\delta+\left|a-\lambda\sqrt{\eta_{\mathrm{ch}}}\right|^2\right)
+  \left(1+\frac{V_A}{2}\right).
+\end{align}
+For the matched prediction $a=\lambda\sqrt{\eta_{\mathrm{ch}}}$,
+the energy-corrected score $T-\delta e_A$ has mean
+$1+\eta_{\mathrm{ch}}\xi/2$, so it directly monitors excess noise.
+
+The idealised passing event is defined as
+\begin{align}\label{eq:main-score-event}
+ \mathcal A=\{e_A\le A_+,\ e_B\le B_+,\ T(X,Y)\le\tau\},
+\end{align}
+for fixed thresholds $A_+>0$, $B_+>0$ and $\tau>0$. Both $T$ and
+$\mathcal A$ are invariant under the common rotation $U$. Because
+$T(X,Y)\le T_{\mathrm{up}}$ whenever Bob's energy check passes and
+$\widehat Z=Z$ (Appendix~\ref{app:reconciliation}), every accepted run
+with matching raw keys satisfies $T(X,Y)\le T_{\mathrm{up}}\le\tau$ and
+therefore lies in $\mathcal A$. Section~\ref{sec:security-goal} uses this
+inclusion to analyse the accepted key.
+
+\subsection{Gaussian information}
+\label{rev:gaussian-score}\label{sec:gaussian-model}\label{sec:gaussian-holevo}
+We now analyse the auxiliary Gaussian product laws that appear in the
+Gaussian de Finetti reduction of Section~\ref{sec:proof-strategy}.
+Throughout Sections~\ref{sec:gaussian-model}--\ref{rev:score-event},
+$X,Y$ denote auxiliary Gaussian records governed by these laws; the
+actual protocol data need not be Gaussian or independent. We evaluate
+the protocol's score $T$ and passing event $\mathcal A$ under these
+Gaussian laws.
+
+Under each auxiliary law, the pairs $(X_i,Y_i)$ are independent and
+identically distributed, with a centred circular complex Gaussian
+distribution. We write $\Prob_g$ and $\E_g$ for probability and expectation
+under this law, and parameterise it by its second moments:
+\begin{align}\label{eq:statistics-auxiliary-moments}
+ s_A=\E_g|X_i|^2,\qquad s_B=\E_g|Y_i|^2,\qquad
+ \zeta=\E_g(\overline{X_i}Y_i),\qquad
+ g=(s_A,s_B,\Rea\zeta,\Ima\zeta).
+\end{align}
+Physicality restricts $g$ to the domain
+\[
+ \mathcal G=\left\{g\in\R^4:s_A,s_B\ge1,\quad
+ s_As_B-|\zeta|^2\ge\max(s_A,s_B)\right\},
+\]
+which follows from the covariance-matrix uncertainty
+condition~\cite[Eqs.~(17) and~(45)]{Weedbrook12} applied to the
+$4\times4$ quadrature covariance~\eqref{eq:gaussian-physical-covariance}
+(Appendix~\ref{app:confidence}). For each $g\in\mathcal G$, let
+$\rho_{AB}(g)$ be the corresponding centred two-mode Gaussian state;
+$\Prob_g$ is then obtained by heterodyne measurement of
+$\rho_{AB}(g)^{\otimes n}$ in the convention~\eqref{eq:records}.
+
+The proof requires estimates over the whole physical domain $\mathcal G$.
+In particular, $s_A$ is not fixed to the source value $1+V_A/2$, because
+the Gaussian de Finetti expansion decomposes the state over all $SU(2,2)$
+Gaussian components without constraining Alice's marginal variance.
+Section~\ref{rev:score-event} distinguishes the components statistically
+compatible with the passing event $\mathcal A$, for which we bound Eve's
+information, from the remaining components, for which we bound the
+probability of passing.
+
+Bob's record $Y$ under $\Prob_g$ has density $\gamma_{s_B}$ with respect
+to Lebesgue measure on $\C^n$, where
+\begin{align}\label{eq:v024-03-security-goal-04}
+ \gamma_s(y)=\frac{e^{-\|y\|^2/s}}{(\pi s)^n},\qquad
+ \gamma_s(Uy)=\gamma_s(y),
+\end{align}
+for $s>0$ and $y\in\C^n$; we use the same notation $\gamma_s$ in one
+complex dimension. The rotational invariance of $\gamma_s$ will play a
+key role after the Gaussian reduction.
+
+Let $E_{\mathrm G}$ purify $\rho_{AB}(g)$, and write
+$\rho^g_{E_{\mathrm G}}$ for Eve's reduced state and
+$\rho^{g\mid y}_{E_{\mathrm G}}$ for her normalised conditional state
+after Bob's outcome $y\in\C$. Writing $S$ for von Neumann entropy in
+bits, Eve's Holevo information about this outcome is
+\begin{align}\label{eq:main-holevo-entropy}
+ \chi(g)=S(\rho^g_{E_{\mathrm G}})
+  -\int_{\C}\gamma_{s_B}(y)S(\rho^{g\mid y}_{E_{\mathrm G}})\,dy,
+ \qquad S(\rho)=-\Tr(\rho\log_2\rho).
+\end{align}
+For Gaussian states these entropies are determined by the covariance
+matrix~\cite{Weedbrook12}; the explicit formula is collected in
+Appendix~\ref{app:holevo-score}.
+For $n$ copies the information is $n\chi(g)$.
+
+\subsection{Bounding the information with one statistic}
+\label{sec:gaussian-affine}
+The mean of the test statistic is linear in the Gaussian moments:
+\begin{align}\label{eq:statistics-score-mean}
+ \mu_g=\E_gT
+ =s_B+|a|^2s_A-2\Rea(\bar a\zeta)+\delta s_A.
+\end{align}
+We choose the score coefficients and a real constant $c$ from a global
+affine upper bound on $\chi$.
+
+\begin{proposition}[Global affine Holevo bound]\label{prop:main-affine-holevo}
+The tangent to $\chi$ at any interior point $g_*\in\mathcal G$ is a
+valid upper bound throughout $\mathcal G$. Specifically, the value and
+gradient of $\chi$ at $g_*$ explicitly determine $c\in\R$,
+$\kappa_{\mathrm H}>0$, $a\in\C$ and $\delta\ge0$ such that the mean
+score $\mu_g=s_B+|a|^2s_A-2\Rea(\bar a\zeta)+\delta s_A$ satisfies
+\begin{align}\label{eq:main-affine-bound}
+ \chi(g)\le c+\kappa_{\mathrm H}\mu_g\qquad(g\in\mathcal G).
+\end{align}
+\end{proposition}
+
+Figure~\ref{fig:affine-holevo}(a) shows the reference point $g_*$
+inside a slice of the physical domain.
+Figure~\ref{fig:affine-holevo}(b) plots $\chi$ and its tangent along
+the selected line: at $s_B=2$, corresponding to $g_*=(2,2,1,0)$,
+they have the same value and slope.
+
+\input{figures/affine-holevo}
+
+Appendix~\ref{app:holevo-score} proves the result and gives the coefficients,
+including their finite-precision rounding. Choosing $g_*$ near the
+intended operating point tailors the affine bound to the expected channel.
+Replacing multi-parameter covariance estimation and optimisation of $\chi$
+over a confidence region with the concentration of a single statistic
+avoids union bounds across separate moment estimates and directly reduces
+the parameter-estimation finite-size penalty, which is the main source of
+key-rate decrease in the finite-block regime (Table~\ref{tab:loss-budget}).
+
+\subsection{Parameter estimation}
+\label{rev:score-event}
+For a Gaussian product state, concentration of the score bounds the
+probability of passing when its mean exceeds the threshold.
+For $0<u<n/2$, define
+\begin{align}\label{eq:statistics-compatible-region}
+ \kappa_-(u)=1-\sqrt{2u/n},\qquad
+ \Gamma=\{g\in\mathcal G:\mu_g\le\tau/\kappa_-(u)\},
+\end{align}
+and choose
+\begin{align}\label{eq:main-holevo-cap}
+ \bar\chi\ge c+\frac{\kappa_{\mathrm H}\tau}{\kappa_-(u)}.
+\end{align}
+The affine bound and the concentration estimate of
+Appendix~\ref{app:concentration} give
+\begin{align}\label{eq:main-component-dichotomy}
+ g\in\Gamma\ \Longrightarrow\ \chi(g)\le\bar\chi,
+ \qquad
+ g\notin\Gamma\ \Longrightarrow\ \Prob_g(\mathcal A)\le e^{-u}.
+\end{align}
+These are the two Gaussian estimates needed by the security proof:
+inside $\Gamma$ Eve's information is bounded; outside it, passing is
+unlikely. Increasing $u$ reduces that probability at the price of a
+larger $\bar\chi$.

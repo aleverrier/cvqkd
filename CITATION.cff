@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: >-
+  If you use this Lean formalisation or accompanying paper, please cite the
+  repository and paper using the metadata below, recording the exact commit or
+  release tag used.
+type: software
+title: "Finite-key security of Gaussian-modulated CVQKD without active symmetrisation (Lean 4 formalisation and manuscript)"
+authors:
+  - family-names: Leverrier
+    given-names: Anthony
+repository-code: "https://github.com/aleverrier/cvqkd"
+url: "https://github.com/aleverrier/cvqkd"
+license: Apache-2.0
+keywords:
+  - quantum key distribution
+  - continuous variables
+  - finite-key security
+  - Gaussian de Finetti theorem
+  - Lean 4
+  - formal verification
+version: "0.36"

@@ -1,0 +1,17 @@
+.lake/
+.toolchains/
+.DS_Store
+__pycache__/
+*.pyc
+*.olean
+*.ilean
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+!evidence/actual-print-axioms.log

@@ -1,0 +1,195 @@
+\section{Global affine bound on the Holevo information}
+\label{app:holevo-score}
+
+The goal of this appendix is to prove
+Proposition~\ref{prop:main-affine-holevo}: for any interior point
+$g_*\in\mathcal G$, the tangent hyperplane to the Holevo function
+$\chi(g)$ at $g_*$ is a global upper bound on $\chi$ over the entire
+physical domain $\mathcal G$, and its gradient defines a nonnegative
+quadratic score of the form~\eqref{eq:score}. Concretely, we need two
+properties: (i)~$\chi$ is concave on $\mathcal G$, and (ii)~the $2\times2$
+Hermitian matrix $M_{\mathrm H,*}$ representing $\nabla\chi(g_*)$ is
+positive semidefinite with strictly positive Bob entry
+$(M_{\mathrm H,*})_{22}>0$. Section~\ref{app:optics} collects the Gaussian
+covariance, physical domain and Holevo formula needed as inputs;
+Section~\ref{app:holevo-proof} proves both properties simultaneously via a
+short integral representation; and Section~\ref{app:score-coefficients}
+notes how finite-precision rounding preserves the global bound.
+
+\subsection{Covariance, physical domain and Holevo formula}
+\label{app:confidence}\label{app:holevo}\label{app:optics}
+
+In the quadrature ordering $(q_A,p_A,q_B,p_B)$ normalised to vacuum
+variance one, a centred two-mode Gaussian state $\rho_{AB}(g)$ with
+heterodyne moments $g=(s_A,s_B,\Rea\zeta,\Ima\zeta)$ and moment matrix
+$\Sigma(g)=\bigl(\begin{smallmatrix}s_A&\zeta\\\bar\zeta&s_B\end{smallmatrix}\bigr)$
+has $4\times4$ quadrature covariance
+\begin{align}\label{eq:gaussian-physical-covariance}
+ V_{AB}&=\begin{pmatrix}(2s_A-1)I_2&Z_\zeta\\Z_\zeta^T&(2s_B-1)I_2\end{pmatrix},
+ &Z_\zeta&=2\begin{pmatrix}\Rea\zeta&-\Ima\zeta\\-\Ima\zeta&-\Rea\zeta\end{pmatrix}.
+\end{align}
+In particular, each $SU(2,2)$ Gaussian vector $|\Lambda\rangle$ with
+$\Lambda\in\D=\{\Lambda\in\C^{2\times2}:I_2-\Lambda\Lambda^\dagger\succ0\}$
+appearing in the de Finetti expansion of Appendix~\ref{app:finite-frame}
+has an Alice--Bob covariance of the
+form~\eqref{eq:gaussian-physical-covariance}, with moments
+$s_A=[(I_2-\Lambda\Lambda^\dagger)^{-1}]_{11}$,
+$s_B=s_\Lambda=[(I_2-\Lambda^\dagger\Lambda)^{-1}]_{11}$ and
+$\zeta=\overline{[(I_2-\Lambda\Lambda^\dagger)^{-1}\Lambda]_{11}}$~\cite[Theorem~26]{SU}.
+Applying the uncertainty condition~\cite[Eqs.~(17) and~(45)]{Weedbrook12}
+to~\eqref{eq:gaussian-physical-covariance} shows that $g$ lies in the
+physical domain $\mathcal G$ if and only if
+\begin{align}\label{eq:score-physical-domain}
+ s_A,s_B\ge1,\quad s_As_B-|\zeta|^2\ge\max(s_A,s_B)
+ \quad\Longleftrightarrow\quad
+ \Sigma(g)\succeq\diag(1,0),\ \Sigma(g)\succeq\diag(0,1).
+\end{align}
+Hence $\mathcal G$ is closed and convex, and adding $\eps I_2$
+($\eps>0$) to any physical moment matrix yields an interior point
+where both matrix inequalities are strict.
+
+Standard Gaussian-state calculus~\cite[Eqs.~(44)--(49) and~(65)]{Weedbrook12}
+gives the heterodyne outcome law and spectra of the purification
+$|\Lambda\rangle^{\otimes n}$ on $H_n\otimes E_0$. Bob's marginal is
+$\gamma_{s_\Lambda}(y)$, and Alice's single-signal conditional covariance
+after Bob's outcome $y\in\C$ is $V_{A|y}=(2v_c-1)I_2$ with
+$v_c=s_A-|\zeta|^2/s_B\ge1$; only the displacement depends on $y$.
+By Williamson normal form and the Schmidt decomposition of pure states,
+the positive spectrum of the unconditional marginal $\rho_{E_0}^\Lambda$
+is a product of $2n$ thermal modes ($n$ each with mean photon numbers
+$(\nu_\pm-1)/2$), while the conditional state $\rho_{E_0\mid y}^\Lambda$
+is a product of $n$ thermal modes with mean photon number $(\nu_c-1)/2$,
+independent of $y$, where
+\begin{align}\label{eq:symplectic}
+ \nu_\pm&=\sqrt{(s_A+s_B-1)^2-4|\zeta|^2}\pm|s_A-s_B|,
+ &\nu_c&=2s_A-1-\frac{2|\zeta|^2}{s_B}.
+\end{align}
+With the thermal entropy $h(x)=(x+1)\log_2(x+1)-x\log_2 x$,
+Eve's Holevo information per signal in bits is therefore
+\begin{align}\label{eq:holevo}
+ \chi(g)&=h\!\left(\frac{\nu_+-1}{2}\right)
+         +h\!\left(\frac{\nu_--1}{2}\right)
+         -h\!\left(\frac{\nu_c-1}{2}\right).
+\end{align}
+
+\paragraph{Matrix form of the score.}
+To connect gradients of $\chi$ with the residual score~\eqref{eq:score},
+define the uncentred empirical moment matrix $\widehat\Sigma$ and the
+normalised score matrix $M\succeq0$ by
+\begin{align}\label{eq:score-matrix}
+ \widehat\Sigma&=\begin{pmatrix}e_A&e_{\mathrm{re}}+ie_{\mathrm{im}}\\
+ e_{\mathrm{re}}-ie_{\mathrm{im}}&e_B\end{pmatrix},
+ &M&=\begin{pmatrix}\delta+|a|^2&-a\\-\bar a&1\end{pmatrix}.
+\end{align}
+Direct expansion gives $T(X,Y)=\Tr(M\widehat\Sigma)$ and
+$\mu_g=\E_g T=\Tr(M\Sigma(g))$. Conversely, any $2\times2$ Hermitian
+matrix $M_{\mathrm H}\succeq0$ with $\kappa_{\mathrm H}:=(M_{\mathrm H})_{22}>0$
+normalises to $M=M_{\mathrm H}/\kappa_{\mathrm H}$ with
+\begin{align}\label{eq:matrix-residual-inverse}
+ a&=-\frac{(M_{\mathrm H})_{12}}{\kappa_{\mathrm H}},
+ &\delta&=\frac{(M_{\mathrm H})_{11}}{\kappa_{\mathrm H}}-|a|^2\ge0,
+\end{align}
+so that $\Tr(M_{\mathrm H}\Sigma(g))=\kappa_{\mathrm H}\mu_g$.
+
+\subsection{Integral representation and proof of Proposition~\ref{prop:main-affine-holevo}}
+\label{app:holevo-proof}
+
+Because~\eqref{eq:holevo} expresses $\chi(g)$ as a difference of concave
+functions of the nonlinear eigenvalues~\eqref{eq:symplectic}, checking
+concavity and $M_{\mathrm H,*}\succeq0$ by direct differentiation is
+awkward. We instead rewrite the thermal entropy as an elementary integral
+that combines all three terms into a single concave integrand; both
+concavity and positive semidefiniteness of the tangent matrix then follow
+directly.
+
+Write $x=s_A$, $y=s_B$, $z=\zeta$ and $Q=xy-|z|^2=\det\Sigma$ locally in
+this subsection, and set $D=\sqrt{(x+y-1)^2-4|z|^2}$. The three mean
+photon numbers appearing in~\eqref{eq:holevo} are
+\begin{align}\label{eq:thermal-occupations}
+ N_1&=\frac{D+x-y-1}{2},
+ &N_2&=\frac{D-x+y-1}{2},
+ &N_c&=\frac{Q}{y}-1,
+\end{align}
+so $\{N_1,N_2\}=\{(\nu_+-1)/2,(\nu_--1)/2\}$ and $N_c=(\nu_c-1)/2$.
+All three are nonnegative on $\mathcal G$ and strictly positive in its
+interior. Working temporarily in nats (to avoid carrying factors of
+$\ln 2$ while differentiating) with $H(N)=(N+1)\ln(N+1)-N\ln N$, we have
+$\chi_{\mathrm{nat}}(\Sigma)=(\ln 2)\chi(g)=H(N_1)+H(N_2)-H(N_c)$.
+Using the elementary identity $\int_0^1\ln(N+\theta)\,d\theta=H(N)-1$
+(valid for all $N\ge0$, and equivalently $\int_0^1\ln(N+1-\theta)\,d\theta=H(N)-1$),
+we pair the three logarithms inside a single integral. For $0<\theta<1$,
+define
+\begin{align}\label{eq:holevo-AB-theta}
+ A_\theta&=(x-\theta)(y-1+\theta)-|z|^2=(N_1+1-\theta)(N_2+\theta),\\
+ B_\theta&=(x-\theta)y-|z|^2=y(N_c+1-\theta),\nonumber
+\end{align}
+where the factorisations follow by expanding both sides. Integrating
+$\ln A_\theta-\ln B_\theta$ over $\theta\in(0,1)$ yields
+\begin{align}\label{eq:holevo-integral}
+ \chi_{\mathrm{nat}}(\Sigma)
+ &=1+\ln y+\int_0^1\bigl(\ln A_\theta-\ln B_\theta\bigr)\,d\theta.
+\end{align}
+
+At an interior reference $g_*=(x_*,y_*,\Rea z_*,\Ima z_*)\in\mathcal G$,
+define the tangent constant $c_*=\chi(g_*)-\nabla\chi(g_*)\cdot g_*$ and
+the $2\times2$ Hermitian gradient matrix $M_{\mathrm H,*}$ in bits by
+\begin{align}\label{eq:tangent-matrix}
+ M_{\mathrm H,*}&=\left.\begin{pmatrix}
+  \partial_{s_A}\chi & (\partial_{\Rea\zeta}\chi+i\partial_{\Ima\zeta}\chi)/2\\
+  (\partial_{\Rea\zeta}\chi-i\partial_{\Ima\zeta}\chi)/2 & \partial_{s_B}\chi
+ \end{pmatrix}\right|_{g_*},
+\end{align}
+so the affine tangent at $g_*$ is $c_*+\Tr(M_{\mathrm H,*}\Sigma(g))$.
+
+\begin{proof}[Proof of Proposition~\ref{prop:main-affine-holevo}]
+Fix $0<\theta<1$ and set $w=x-\theta$, $\beta=1-\theta$ and
+$t=y-|z|^2/w$. Physicality~\eqref{eq:score-physical-domain} gives
+$w>0$ and $t>\beta$. Since $|z|^2/w$ is jointly convex in $(w,z)$ for
+$w>0$, $t$ is concave in the moments. The scalar function
+$\phi_\beta(t)=\ln(t-\beta)-\ln t$ is increasing and concave on
+$(\beta,\infty)$, so $\ln A_\theta-\ln B_\theta=\phi_\beta(t)$ is
+concave on $\mathcal G$. Adding $\ln y$ and integrating
+in~\eqref{eq:holevo-integral} shows that $\chi$ is concave on $\mathcal G$.
+
+At an interior point $g_*$, strict physicality gives uniform positive
+lower bounds on $A_\theta$ and $B_\theta$ for $\theta\in[0,1]$ in a
+neighbourhood of $g_*$, permitting differentiation under the integral.
+Concavity yields $\chi(g)\le c_*+\Tr(M_{\mathrm H,*}\Sigma(g))$ on the
+interior, and continuity of~\eqref{eq:holevo} extends it to the boundary
+of $\mathcal G$.
+
+With $w_*=x_*-\theta$, $t_*=y_*-|z_*|^2/w_*$ and
+$a_\theta=\beta/[t_*(t_*-\beta)]>0$, differentiating~\eqref{eq:holevo-integral}
+gives $M_{\mathrm H,*}^{\mathrm{nat}}=(\ln 2)M_{\mathrm H,*}$ as a
+positive mixture of rank-one matrices:
+\begin{align}\label{eq:score-integral-matrix}
+ M_{\mathrm H,*}^{\mathrm{nat}}
+ =\diag(0,1/y_*)+\int_0^1 a_\theta
+  \begin{pmatrix}|z_*|^2/w_*^2 & -z_*/w_*\\ -\bar z_*/w_* & 1\end{pmatrix}d\theta.
+\end{align}
+The integrand is $a_\theta v_\theta v_\theta^\dagger$ for
+$v_\theta=(-z_*/w_*,1)^T$, so $M_{\mathrm H,*}\succeq0$ and
+$(M_{\mathrm H,*})_{22}\ge 1/(y_*\ln 2)>0$. Applying~\eqref{eq:matrix-residual-inverse}
+to $M_{\mathrm H}=M_{\mathrm H,*}$ and $c=c_*$ yields
+$\chi(g)\le c+\kappa_{\mathrm H}\mu_g$ with $\kappa_{\mathrm H}>0$ and
+$\delta\ge0$.
+\end{proof}
+
+\subsection{Conservative finite-precision rounding}
+\label{app:score-coefficients}
+
+For numerical implementation and formal verification, the exact tangent
+parameters $(c_*,M_{\mathrm H,*})$ at an interior reference $g_*$ (computed
+directly by differentiating~\eqref{eq:holevo} in~\eqref{eq:tangent-matrix})
+can be rounded conservatively onto a finite grid without losing the global
+bound. Because every physical moment matrix satisfies $\Sigma(g)\succeq0$
+on $\mathcal G$, any rounded parameters $(c,M_{\mathrm H})$ obeying
+$c\ge c_*$ and $M_{\mathrm H}\succeq M_{\mathrm H,*}$ satisfy
+$\Tr(M_{\mathrm H}\Sigma(g))\ge\Tr(M_{\mathrm H,*}\Sigma(g))$ and hence
+preserve $\chi(g)\le c+\Tr(M_{\mathrm H}\Sigma(g))$ on all of $\mathcal G$.
+In particular, $\kappa_{\mathrm H}:=(M_{\mathrm H})_{22}\ge(M_{\mathrm H,*})_{22}>0$,
+and normalising $M=M_{\mathrm H}/\kappa_{\mathrm H}$
+via~\eqref{eq:matrix-residual-inverse} preserves the global affine
+bound~\eqref{eq:main-affine-bound} with $\delta\ge0$.
+Appendix~\ref{app:numerical-methods} specifies the grid-rounding rule used
+in the numerical illustrations.

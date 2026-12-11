@@ -1,0 +1,236 @@
+\section{Photon cutoff, virtual recovery and truncated Gaussian frame}
+\label{app:energy}\label{app:finite-frame}\label{app:formulas}
+
+This appendix collects the explicit reduction constants in
+Theorem~\ref{thm:security}, proves the photon-cutoff trace-norm bound,
+justifies the finite virtual twirl and projected recovery channel of
+Section~\ref{sec:proof-strategy}, derives the truncated $SU(2,2)$ frame
+bound, and verifies the asymptotic scaling of the finite-size corrections.
+
+\subsection{Explicit reduction constants}\label{app:constants}
+
+Fix $n\in4\N$ ($n\ge4$), energy caps $A_+,B_+>0$, an integer photon
+cutoff $K\ge0$, a frame parameter $0<\eta<1$, and tail parameters $t>0$
+and $0<u<n/2$. Set $R=n(A_++B_+)$ and let $I_\eta(a_0,b_0)$ be the
+regularised incomplete beta function~\cite[Sec.~8.17]{DLMF}. Define the
+truncated frame mass $\mathfrak m_{n,\eta}$, tail prefactor $B_{n,K}$,
+frame loss $\epsDF$, reduction coefficient $\cDF$ and energy-tail
+probability $q$ by
+\begin{align}\label{eq:df-constants}
+ \begin{aligned}
+ \mathfrak m_{n,\eta}&=\frac{(n-1)(n-2)^2(n-3)}{12}
+                  \left(\frac\eta{1-\eta}\right)^4,
+ &B_{n,K}&=\frac{(K+1)(n+K-1)^2(n+K-2)^2}{(n-1)(n-3)},\\
+ \epsDF&=B_{n,K}\,[1-I_\eta(K+1,n-3)],
+ &\cDF&=\frac{\mathfrak m_{n,\eta}}{1-\epsDF},
+ \end{aligned}
+\end{align}
+and
+\begin{align}\label{eq:energy-tail-q}
+ q&=\Prob\{\mathrm{Gamma}(2n+K+1,1)\le R\}
+   =\frac{1}{(2n+K)!}\int_0^R s^{2n+K}e^{-s}\,ds,
+\end{align}
+where $\mathrm{Gamma}(k,1)$ denotes the Gamma law of shape $k$ and unit
+scale, and admissibility requires $\epsDF<1$.
+
+\subsection{Photon-cutoff error}\label{app:cutoff-proof}
+
+Let $H_n=\Fock(\C_A^n\oplus\C_B^n)$ be the $2n$-mode optical Fock space,
+$E$ Eve's separable Hilbert space, and $\rho=\rho_{ABE}\ge0$ a
+trace-class operator on $H_n\otimes E$ with $\Tr\rho\le1$. Let $P_K$
+project onto at most $K$ photons in $H_n$, and set
+$\rho_{ABE}^{\le K}=(P_K\otimes I_E)\rho(P_K\otimes I_E)$.
+
+On $d$ optical modes, define the energy-ball effect
+$Q_R=\int_{\|\alpha\|^2\le R}[\alpha]\,d^{2d}\alpha/\pi^d$. Integrating
+the number-state expansion of coherent states~\cite[Eq.~(29)]{Weedbrook12}
+over angles and radius diagonalises $Q_R$ on the total-photon-$j$ sector
+as $Q_R=q_j(R)I$ with $q_j(R)=\Prob\{\mathrm{Gamma}(d+j,1)\le R\}$.
+Because $q_j(R)$ is nonincreasing in $j$, the projector $P_K^{(d)}$ onto
+at most $K$ photons satisfies
+\begin{align}\label{eq:high-energy-effect}
+ (I-P_K^{(d)})Q_R(I-P_K^{(d)})&\le q_{K+1}(R)(I-P_K^{(d)}).
+\end{align}
+
+Specialise to $d=2n$, so $q_{K+1}(R)=q$. For a measurable weight
+$0\le w(\alpha)\le\boldsymbol1_{\|\alpha\|^2\le R}$, write
+$\mathcal M_w(S)(\alpha)=\pi^{-2n}w(\alpha)(\bra\alpha\otimes I_E)S(\ket\alpha\otimes I_E)$.
+Set $P=P_K\otimes I_E$, $A_P=(I+P)/2$ and $C_P=I-P$, and let
+$m_A(\alpha)=\Tr\mathcal M_w(A_P\rho A_P^\dagger)(\alpha)$ and
+$m_C(\alpha)=\Tr\mathcal M_w(C_P\rho C_P^\dagger)(\alpha)$. Applying the
+identity $\rho-P\rho P=A_P\rho C_P^\dagger+C_P\rho A_P^\dagger$ to a
+purification of $\rho$, the rank-one trace-norm identity and contractivity
+of partial trace~\cite[Eqs.~(1.181)--(1.183)]{Watrous18} yield
+$\|\mathcal M_w(\rho)(\alpha)-\mathcal M_w(P\rho P)(\alpha)\|_1
+\le 2\sqrt{m_A(\alpha)m_C(\alpha)}$. By Cauchy--Schwarz,
+\begin{align}\label{eq:energy}
+ \int\|\mathcal M_w(\rho)(\alpha)-\mathcal M_w(P\rho P)(\alpha)\|_1\,d^{4n}\alpha
+ &\le 2\sqrt{\left(\int m_A\right)\left(\int m_C\right)}
+ \le 2\sqrt q,
+\end{align}
+since $\int m_A\le\Tr(A_P\rho A_P^\dagger)\le1$ by coherent-state
+resolution ($0\le A_P\le I$, $\Tr\rho\le1$) and $\int m_C\le q\Tr\rho\le q$
+by~\eqref{eq:high-energy-effect}.
+Taking $w=\boldsymbol1_{\mathcal A}$ under the measure-preserving
+correspondence $\alpha\leftrightarrow(X,\bar Y)$ gives
+$\|\rho_{XYE}^{\mathcal A}-\rho_{XYE}^{\le K,\mathcal A}\|_1\le 2\sqrt q$.
+
+\subsection{Finite virtual twirl, projected recovery and coordinate inversion}
+\label{app:recovery}\label{app:projected-recovery}
+
+Let $H_K=P_KH_n$, $E_0=\overline{H_n}$, $P_K^{\mathrm{can}}$ be the
+$K$-photon cutoff on $E_0$, $Q_K=\operatorname{ran}P_K^{\mathrm{can}}$,
+and $V:Q_K\hookrightarrow E_0$ be the isometric inclusion. For
+$U\in U(n)$, $W_U=V_U^A\otimes V_{\bar U}^B$ commutes with $P_K$.
+Because $\mathcal B(H_K)$ is finite dimensional, Carath\'eodory's
+theorem~\cite[Theorem~1.9]{Watrous18} represents Haar averaging on
+$H_K$ by a finite probability ensemble $(p_j,U_j)_{j\in\mathfrak T}$:
+$\int W_UOW_U^\dagger\,dU=\sum_{j\in\mathfrak T}p_jW_{U_j}OW_{U_j}^\dagger$
+for all $O\in\mathcal B(H_K)$, and hence on $H_K\otimes E$ by tensoring
+with $\id_E$.
+
+Forming the flagged extension $\widehat\rho_{ABE\mathfrak T}$ and the
+canonical purification $|\Psi\rangle_{ABE_0}=\operatorname{vec}\sqrt{\widehat\rho_{AB}}$
+of Section~\ref{sec:proof-strategy}, standard vectorisation
+identities~\cite[Eqs.~(1.132)--(1.134)]{Watrous18} confirm that
+$|\Psi\rangle$ is supported on $H_K\otimes Q_K$ (total photon number at
+most $2K$), satisfies $\langle\Psi|\Psi\rangle=\Tr\rho_{ABE}^{\le K}\le1$,
+and is invariant under $W_U\otimes\overline{W_U}$.
+
+Since $[\Psi]_{ABQ_K}$ and $\widehat\rho_{ABE\mathfrak T}$ share the
+marginal $\widehat\rho_{AB}$, there is a completely positive,
+trace-nonincreasing map
+$\mathcal R:\mathcal T_1(Q_K)\to\mathcal T_1(E\otimes\C^{\mathfrak T})$
+with classical flag output satisfying
+$(\id_{AB}\otimes\mathcal R)([\Psi]_{ABQ_K})=\widehat\rho_{ABE\mathfrak T}$:
+take $\mathcal R=0$ if $\rho_{ABE}^{\le K}=0$, and otherwise apply the
+channel-from-a-purification construction~\cite[Proposition~2.29]{Watrous18}
+followed by flag dephasing. Because the Gaussian vectors in the frame
+below need not lie in $Q_K$, extend recovery to all of $\mathcal T_1(E_0)$
+by
+\begin{align}\label{eq:recovery}
+ \widehat{\mathcal R}(T)&=\mathcal R(V^\dagger T V).
+\end{align}
+Then $\widehat{\mathcal R}$ is completely positive and trace
+nonincreasing, agrees with $\mathcal R$ on $Q_K$ (hence
+$(\id_{AB}\otimes\widehat{\mathcal R})([\Psi]_{ABE_0})=\widehat\rho_{ABE\mathfrak T}$),
+and commutes with measurement on $AB$.
+
+To return from the measured purification $\Psi_{XYE_0}^{\mathcal A}$ and
+its approximation $\widetilde\Psi_{XYE_0}^{\mathcal A}$ (with density
+$[w_\Psi(x,y)]$) to the original records, decompose
+$\widehat{\mathcal R}([w_\Psi(x,y)])=\bigoplus_j B_j(x,y)$ and
+$\widehat{\mathcal R}(\rho_{E_0}^\Lambda)=\bigoplus_j\sigma_{\Lambda,j}$
+across the flag register $\mathfrak T$, and set
+$\widetilde\rho_E(x,y)=\sum_j B_j(U_jx,U_jy)$ and
+$\sigma'_{\Lambda,E}=\sum_j\sigma_{\Lambda,j}=\Tr_{\mathfrak T}\widehat{\mathcal R}(\rho_{E_0}^\Lambda)$.
+Because heterodyne outcomes rotate with the state and $\mathcal A$ is
+$U(n)$-invariant, the $j$th flag block of $\widehat\rho_{XYE\mathfrak T}^{\mathcal A}$
+is $p_j\rho_E^{\le K,\mathcal A}(U_j^\dagger x,U_j^\dagger y)$. The
+unit-Jacobian substitution $(x,y)\mapsto(U_jx,U_jy)$ and summation over
+$j$ therefore recover $\rho_{XYE}^{\le K,\mathcal A}$ exactly without
+increasing trace distance, while $\gamma_{s_\Lambda}(U_jy)=\gamma_{s_\Lambda}(y)$
+preserves the Gaussian reference with $\Tr\sigma'_{\Lambda,E}\le1$.
+
+\subsection{Truncated \texorpdfstring{$SU(2,2)$}{SU(2,2)} Gaussian frame and dual expansion}
+\label{app:frame-proof}
+
+Regroup the four mode species $(A,B,A',B')$ of $H_n\otimes E_0$ into
+banks $(A,B')$ and $(B,A')$, which transform under $U$ and $\bar U$
+respectively. We recall three facts from Refs.~\cite{SU,GD}:
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=3pt]
+\item By Ref.~\cite[Theorem~1]{SU}, the $(W_U\otimes\overline{W_U})$-invariant
+subspace $\mathcal P_n=\overline{\bigoplus_{k\ge0}\mathcal P_{n,k}}$
+decomposes into pair-degree sectors $\mathcal P_{n,k}$ of total photon
+number $2k$, with orthogonal projectors $\Pi_k$. In particular,
+$|\Psi\rangle$ lies in
+$\mathcal S_K=\bigoplus_{k=0}^K\mathcal P_{n,k}=\operatorname{ran}\Pi_{\le K}$.
+\item By Ref.~\cite[Theorem~3, Remark~17 and Lemma~19]{SU}, the $SU(2,2)$
+coherent states $|\phi_\Lambda\rangle=|\Lambda\rangle^{\otimes n}$
+($\Lambda\in\D$) resolve the identity on $\mathcal P_n$ with respect to
+$d\mu_n(\Lambda)=\pi^{-4}a_n\det(I_2-\Lambda\Lambda^\dagger)^{-4}d^8\Lambda$,
+where $a_n=(n-1)(n-2)^2(n-3)$:
+$\int_{\D}[\phi_\Lambda]\,d\mu_n(\Lambda)=I_{\mathcal P_n}$.
+\item By Ref.~\cite[Supplement, Theorem~11, Lemma~12 and Theorem~16]{GD},
+on the unordered squared singular values $x,y\in[0,1)$ of $\Lambda$,
+$\mu_n$ has radial density $\frac{a_n(x-y)^2}{2(1-x)^4(1-y)^4}\,dx\,dy$,
+the truncated domain $\D_\eta=\{\Lambda\in\D:\Lambda\Lambda^\dagger\preceq\eta I_2\}$
+has total mass $\mu_n(\D_\eta)=\mathfrak m_{n,\eta}$, and
+\begin{align}\label{eq:ff-degree}
+ p_k(x,y):=\|\Pi_k|\phi_\Lambda\rangle\|^2
+ =(1-x)^n(1-y)^n\sum_{j=0}^k\binom{n+j-1}{j}\binom{n+k-j-1}{k-j}x^jy^{k-j}.
+\end{align}
+\end{itemize}
+
+Define $A_\eta=\int_{\D_\eta}[\phi_\Lambda]\,d\mu_n(\Lambda)$ and the
+normalised frame state $\tau_\eta=A_\eta/\mathfrak m_{n,\eta}
+=\int_{\D_\eta}[\phi_\Lambda]\,d\nu_\eta(\Lambda)$, where
+$d\nu_\eta=\mathfrak m_{n,\eta}^{-1}\boldsymbol1_{\D_\eta}\,d\mu_n$ is a
+probability measure. Phase averaging $\Lambda\mapsto e^{i\theta}\Lambda$
+eliminates cross-terms between distinct pair degrees, so $A_\eta$ and
+$\tau_\eta$ commute with every $\Pi_k$ (hence with $\Pi_{\le K}$).
+
+To bound the omitted integral $I_{\mathcal P_n}-A_\eta\ge0$ on $\mathcal P_{n,k}$
+($k\le K$), use $\boldsymbol1_{\D\setminus\D_\eta}\le\boldsymbol1_{x>\eta}+\boldsymbol1_{y>\eta}$,
+symmetry in $(x,y)$ and $(x-y)^2\le1$. Integrating~\eqref{eq:ff-degree}
+against the radial density and applying the beta-function identity
+$\binom{n+j-1}{j}B(j+1,n-3)=(n+j-1)(n+j-2)/[(n-1)(n-2)(n-3)]$ gives
+\begin{align*}
+ \Tr\bigl[\Pi_k(I_{\mathcal P_n}-A_\eta)\Pi_k\bigr]
+ &\le\frac{1}{(n-1)(n-3)}\sum_{j=0}^k
+  (n+j-1)(n+j-2)\\
+ &\qquad\cdot(n+k-j-1)(n+k-j-2)\,[1-I_\eta(j+1,n-3)].
+\end{align*}
+By the beta--binomial identity~\cite[Eq.~(8.17.5)]{DLMF},
+\begin{align}\label{eq:beta-binomial}
+ 1-I_\eta(K+1,n-3)&=\Prob\{\mathrm{Bin}(n+K-3,\eta)\le K\},
+\end{align}
+which is nondecreasing in $K$. Bounding each of the $k+1\le K+1$ summands
+by its value at $K$ yields
+$\|\Pi_k(I_{\mathcal P_n}-A_\eta)\Pi_k\|_{\mathrm{op}}\le\Tr[\Pi_k(I_{\mathcal P_n}-A_\eta)\Pi_k]\le\epsDF$.
+Since $A_\eta$ preserves each sector $\mathcal P_{n,k}$, summing over
+$k\le K$ gives $A_\eta\ge(1-\epsDF)\Pi_{\le K}$, and dividing by
+$\mathfrak m_{n,\eta}$ proves the frame bound below.
+
+\begin{lemma}[Gaussian expansion of the purification]\label{lem:finite-frame}
+For $n\ge4$, $K\ge0$, $0<\eta<1$ and $\epsDF<1$,
+\begin{align}\label{eq:frame-bound}
+ \tau_\eta\Pi_{\le K}&=\Pi_{\le K}\tau_\eta,
+ &\Pi_{\le K}&\le\cDF\tau_\eta.
+\end{align}
+Every $|\Psi\rangle\in\mathcal S_K$ admits the canonical dual-frame
+expansion~\cite[Sec.~2]{AAG93}
+\begin{align}\label{eq:reconstruction}
+ |\Psi\rangle&=\int_{\D_\eta} a_\Psi(\Lambda)|\phi_\Lambda\rangle\,d\nu_\eta(\Lambda),
+ &\int_{\D_\eta}|a_\Psi(\Lambda)|^2\,d\nu_\eta(\Lambda)&\le\cDF\langle\Psi|\Psi\rangle,
+\end{align}
+with $T_K=\tau_\eta|_{\mathcal S_K}$, $|h\rangle=T_K^{-1}|\Psi\rangle\in\mathcal S_K$
+and $a_\Psi(\Lambda)=\langle\phi_\Lambda|h\rangle$.
+\end{lemma}
+\begin{proof}
+By~\eqref{eq:frame-bound}, $T_K\ge\cDF^{-1}I_{\mathcal S_K}$ is
+invertible on the finite-dimensional space $\mathcal S_K$. Because
+$\tau_\eta$ commutes with $\Pi_{\le K}$, the full-space operator obeys
+$\tau_\eta|h\rangle=T_K|h\rangle=|\Psi\rangle$, which expands directly
+to~\eqref{eq:reconstruction}. Finally,
+$\int|a_\Psi|^2\,d\nu_\eta=\langle h|\tau_\eta|h\rangle
+=\langle\Psi|T_K^{-1}|\Psi\rangle\le\cDF\langle\Psi|\Psi\rangle$.
+\end{proof}
+
+\subsection{Asymptotic scaling}\label{app:scaling}
+
+Consider a sequence of protocol designs with bounded energy caps
+$A_+(n)+B_+(n)\to a_\infty$, photon cutoff $K/n\to\kappa>\max\{0,a_\infty-2\}$
+and fixed frame cutoff $\eta\in(\kappa/(1+\kappa),1)$. Then
+$R/(2n+K+1)\to a_\infty/(2+\kappa)<1$ and
+$K/(n+K-3)\to\kappa/(1+\kappa)<\eta$, so the Gamma and binomial Chernoff
+bounds~\eqref{eq:curve-tail-bounds} make both $q$ and $\epsDF$
+exponentially small in $n$ (since $B_{n,K}$ is polynomial), while
+$\mathfrak m_{n,\eta}=O(n^4)$ gives $\cDF=O(n^4)$. Choosing
+$t,u\ge(4+\eps_{\mathrm{sc}})\ln n$ (for any fixed $\eps_{\mathrm{sc}}>0$)
+with $t,u=O(\log n)$ ensures $u<n/2$ eventually, drives
+$\cDF\max\{2e^{-t},e^{-u}\}\to0$, and gives
+$\Deltafin/n=O(\sqrt{(\log n)/n})$ and $(\log_2\cDF)/n=O((\log n)/n)$.
+Taking $\Delta_r=o(n^{-1/2})$ and $J/\sqrt n\to\infty$ with
+$r_{\max}\ge\sqrt{nB_+}$ simultaneously sends the reconstruction error
+$b_{\mathrm{rec}}$ in~\eqref{eq:score-reconstruction} to zero.

@@ -1,0 +1,70 @@
+{
+  "status": "passed",
+  "classification": "Fully checked finite-key endpoints under explicit protocol/design hypotheses; manuscript correspondence and semantic reviews are informal audits. Full scalar entropy dictionary and asymptotic corollary remain incomplete.",
+  "created_utc": "2026-09-22T09:12:28.039185+00:00",
+  "checked_source_revision": "d631a86be4cb49d044f788b438cf7a977be824d8",
+  "paper_edition": "v0.36",
+  "principal_endpoints": [
+    "CVQKD.V035.integrated_finite_key_security",
+    "CVQKD.V035.integrated_finite_key_security_grid"
+  ],
+  "security_bound": "halfTraceNorm(actual complete two-key output - ideal output) <= epsilonRed + 2^(-r) + epsilonPA/2",
+  "interfaces": "Constructed Gaussian amplitude certificate -> one optical W and sigma -> canonical actual good-prehash/classical extraction -> native full output. No component certificate, approximation, leakage or security conclusion remains as a final premise.",
+  "source_build": {
+    "exit_status": 0,
+    "modules": 448,
+    "compiler_invocations": 449,
+    "total_compiler_seconds": 3347.896632843185,
+    "inherited_project_objects_used": false,
+    "dependency_facets": 59929
+  },
+  "proof_audit": {
+    "exit_status": 0,
+    "modules": 448,
+    "project_declarations": 8741,
+    "complete_expression_declarations": 89975,
+    "printed_selected_types": 463,
+    "actual_axiom_log": "evidence/actual-print-axioms.log",
+    "actual_axiom_log_sha256": "3b510e0d6d753e5df8cc65f2af66fe33a3741968fcce99043be71cbd4036896f",
+    "allowed_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "cached_discrepancies": 28,
+    "cached_axiom_reports_authoritative": false,
+    "kernel_implementation": "Pinned official LeanChecker native executable",
+    "kernel_workers": 4,
+    "probe_workers": 1,
+    "kernel_seconds": 705.6607118328102,
+    "total_seconds": 1195.3925510416739,
+    "final_frozen_input_recheck": "passed"
+  },
+  "whole_root_integration": {
+    "modules": 523,
+    "registry_declarations": 10649,
+    "fresh_endpoint_modules": 448,
+    "unaffected_cached_modules": 74,
+    "root_freshly_compiled": true,
+    "fresh_523_module_build": false
+  },
+  "remaining_obligations": [
+    "Optimized scalar conditional min-entropy functional and equivalence to the proved witnessed operator certificate.",
+    "Derive eventual actual frame error <= 1/2 and vanishing Gamma cutoff tail from the precise strict cutoff ratios; general optimized Gamma/KL Chernoff expressions.",
+    "Announcement-precision little-o, vanishing rounding and tangent-boundary cap limits, and complete asymptotic rate with vanishing verification/PA error.",
+    "The endpoint specializes the constructed tangent/PSD/grid witness family; it does not quantify over every abstract affine majorant.",
+    "No new numerical-table, plotted-point, quadrature or decoder-performance certification; attached 22245296 bits is not the inherited 22123320-bit certificate."
+  ],
+  "checking_limits": {
+    "third_party_source_rebuild": false,
+    "third_party_kernel_replay": false,
+    "independent_kernel_reimplementation_run": false,
+    "compiler_bootstrap_or_hardware_check": false,
+    "component_checks_used_as_integrated_certificate": false
+  },
+  "retained_release_artifacts": {
+    "evidence/source-hashes.json": "2845bac0988358414b868ed2e94ac372581ebe87651f783fdda2886bb53d3228",
+    "evidence/actual-print-axioms.log": "3b510e0d6d753e5df8cc65f2af66fe33a3741968fcce99043be71cbd4036896f",
+    "docs/TYPES.md": "347918f87f686d4af57c4e8f3739bdd37c06a04aae7f2210d0aca8458c6c8e26"
+  }
+}

@@ -1,0 +1,410 @@
+\section{Constructing the Gaussian reference for general attacks}
+\label{sec:proof-strategy}
+
+We now prove Proposition~\ref{prop:main-continuous-record}. Write
+$\rho_{ABE}$ for the optical input and $\rho_{XYE}^{\mathcal A}$ for its
+unnormalised heterodyne output restricted to $\mathcal A$. We pass
+through a photon-truncated, rotationally invariant purification and its
+$SU(2,2)$ Gaussian expansion (Section~\ref{v024:04-sketch:s1}), smooth
+each Gaussian component with non-commuting spectral filters
+(Section~\ref{sec:gaussian-smoothing}), and coherently recombine the
+amplitudes before recovering Eve's system and the unrotated records
+(Section~\ref{rev:return-records}). Neither the actual output nor its
+approximation need be symmetric.
+
+\subsection{An invariant purification and its Gaussian expansion}
+\label{v024:04-sketch:s1}\label{rev:energy-cutoff}
+
+Let $P_K$ project onto at most $K$ photons in Alice's and Bob's $2n$
+modes, and let $I_E$ be the identity on Eve's system. Define
+\[
+ \rho_{ABE}^{\le K}=(P_K\otimes I_E)\rho_{ABE}(P_K\otimes I_E).
+\]
+Appendix~\ref{app:cutoff-proof} proves that replacing $\rho_{ABE}$ with
+$\rho_{ABE}^{\le K}$ changes the subnormalised accepted output by at most
+$2\sqrt q$ in trace norm, where $q$ (Appendix~\ref{app:constants}) bounds
+the probability of passing the energy test for inputs supported on more
+than $K$ photons. We may therefore work with $\rho_{ABE}^{\le K}$ and
+add $2\sqrt q$ to the final error.
+
+\label{v024:04-sketch:s2}\label{rev:twirl-flag}
+On the finite photon space, the exact rotational average of
+Section~\ref{sec:optical-symmetry} can be realised with finitely many rotations $W_j=W_{U_j}$
+with probabilities $p_j$. These passive optical transformations
+mix Alice's modes by $U_j$ and Bob's by $\bar U_j$. A classical register $\mathfrak T$ retains the chosen
+index $j$ in an orthonormal basis $\{|j\rangle\}$:
+\[
+ \widehat\rho_{ABE\mathfrak T}
+ =\sum_jp_j(W_j\otimes I_E)\rho_{ABE}^{\le K}
+       (W_j^\dagger\otimes I_E)\otimes|j\rangle\langle j|.
+\]
+Its Alice--Bob marginal
+$\widehat\rho_{AB}=\Tr_{E\mathfrak T}
+\widehat\rho_{ABE\mathfrak T}$ is invariant under every $W_U$.
+Let $E_0$ be an auxiliary optical copy of $AB$. In the photon-number
+basis $\{|k\rangle\}$ and its conjugate copy $\{|\bar l\rangle\}$,
+one defines the canonical purification of $\widehat\rho_{AB}$ as
+\[
+ \begin{aligned}
+ |\Psi\rangle_{ABE_0}
+   &=\sum_{k,l}\langle k|\sqrt{\widehat\rho_{AB}}|l\rangle
+         |k\rangle_{AB}\otimes|\bar l\rangle_{E_0},\\
+ \Tr_{E_0}(|\Psi\rangle\langle\Psi|)&=\widehat\rho_{AB},
+ \qquad \langle\Psi|\Psi\rangle=\Tr\widehat\rho_{AB}\le1.
+ \end{aligned}
+\]
+The indices $k,l$ are occupation patterns of the $2n$ modes; only
+patterns with at most $K$ photons contribute. The state $|\Psi\rangle_{ABE_0}$ is invariant under
+$W_U\otimes\overline{W_U}$.
+
+The purification and the flagged extension have the same $AB$ marginal.
+As shown in Appendix~\ref{app:recovery}, projecting onto the $K$-photon
+subspace of $E_0$ extends the purification recovery channel to a
+completely positive, trace-nonincreasing operation $\widehat{\mathcal R}$
+from all of $E_0$ to $E\mathfrak T$ such that
+\[
+ (\operatorname{id}_{AB}\otimes\widehat{\mathcal R})(|\Psi\rangle\langle\Psi|)
+   =\widehat\rho_{ABE\mathfrak T}.
+\]
+It recovers Eve's correlations and the rotation label from the auxiliary
+system, allowing us to undo the rotation later.
+
+\label{v024:04-sketch:s3}\label{rev:gaussian-components}
+The Gaussian de Finetti construction now expands this invariant vector $ |\Psi\rangle_{ABE_0}$
+in Gaussian products $|\Lambda\rangle^{\otimes n}$, where each normalised Gaussian state $|\Lambda\rangle$ has four modes:
+one for Alice, one for Bob and two in $E_0$. Its label is a matrix
+$\Lambda\in\mathbb C^{2\times2}$. For $0<\eta<1$, let $\nu_\eta$ be
+the probability measure on $\Lambda\Lambda^\dagger\preceq\eta I_2$ from
+Appendix~\ref{app:frame-proof}~\cite{GD}, where $I_2$ is the
+$2\times2$ identity. For the admissible parameters of
+Appendix~\ref{app:constants}, there are complex coefficients
+$a_\Psi(\Lambda)$ such that (Lemma~\ref{lem:finite-frame})
+\begin{align}\label{eq:sketch-frame}
+ |\Psi\rangle
+ =\int a_\Psi(\Lambda)|\Lambda\rangle^{\otimes n}\,d\nu_\eta(\Lambda),
+ \qquad
+ \int|a_\Psi(\Lambda)|^2\,d\nu_\eta(\Lambda)\le\cDF.
+\end{align}
+Here $\cDF$ is the Gaussian de Finetti coefficient specified in
+Appendix~\ref{app:constants}. We next modify the measured Gaussian
+components while preserving this quadratic control on the coefficients.
+
+\subsection{Smoothing each Gaussian component}
+\label{v024:04-sketch:s4}\label{sec:gaussian-smoothing}
+Heterodyne measurement of Alice's and Bob's modes leaves, for
+each outcome pair $x,y\in\mathbb C^n$, an unnormalised conditional
+vector on $E_0$. We describe these vectors for each Gaussian component $\Lambda$
+and for $|\Psi\rangle$, then approximate them to obtain the operator
+bound on the $YE_0$ marginal.
+
+For a fixed $\Lambda$, the conditional vectors before and after
+restriction to $\mathcal A$ are
+\[
+ \begin{aligned}
+ |v_\Lambda^0(x,y)\rangle
+   &=\pi^{-n}(\langle x,\bar y|_{AB}\otimes I_{E_0})
+           |\Lambda\rangle^{\otimes n},\\
+ |v_\Lambda(x,y)\rangle
+   &=\boldsymbol1_{\mathcal A}(x,y)|v_\Lambda^0(x,y)\rangle.
+ \end{aligned}
+\]
+Here $|x,\bar y\rangle$ is the product coherent state used in the
+heterodyne measurement; the conjugate follows our convention for Bob's
+record.
+For any vector $|v\rangle$, we write
+\[
+ [v]:=|v\rangle\langle v|,
+ \qquad \Tr[v]=\langle v|v\rangle,
+\]
+without normalising $v$.
+The squared norm of $|v_\Lambda^0(x,y)\rangle$ is the joint
+outcome density, and $[v_\Lambda^0(x,y)]$ is the corresponding
+unnormalised conditional state on $E_0$. The indicator
+$\boldsymbol1_{\mathcal A}$ keeps precisely the accepted outcomes.
+
+By linearity, the accepted conditional vector of the full purification is
+\[
+ |v_\Psi(x,y)\rangle
+   =\int a_\Psi(\Lambda)|v_\Lambda(x,y)\rangle\,d\nu_\eta(\Lambda).
+\]
+We seek nearby vectors $|w_\Lambda(x,y)\rangle$ satisfying a component
+operator bound. Section~\ref{rev:return-records} combines them into an approximation
+$|w_\Psi(x,y)\rangle$ of $|v_\Psi(x,y)\rangle$ using the same
+coefficients $a_\Psi$.
+
+Let $g(\Lambda)$ be the Gaussian moment vector~\eqref{eq:statistics-auxiliary-moments}
+of $|\Lambda\rangle$ (Appendix~\ref{app:optics}), and write $s_\Lambda=\E_{g(\Lambda)}|Y_i|^2$ for
+Bob's complex variance before restriction to $\mathcal A$. His $n$-signal
+density is $\gamma_{s_\Lambda}(y)$ from~\eqref{eq:v024-03-security-goal-04},
+and we write $\gamma_{s,Y}$ for the corresponding classical probability law.
+The normalised conditional and average states of $E_0$ are defined by
+\[
+ \gamma_{s_\Lambda}(y)\rho_{E_0\mid y}^{\Lambda}
+   =\int[v_\Lambda^0(x,y)]\,dx,
+ \qquad
+ \rho_{E_0}^{\Lambda}
+   =\int\gamma_{s_\Lambda}(y)\rho_{E_0\mid y}^{\Lambda}\,dy.
+\]
+Thus $\rho_{E_0\mid y}^{\Lambda}$ averages over Alice's outcome with
+Bob's outcome fixed, while $\rho_{E_0}^{\Lambda}$ averages over both
+records, always before restriction to $\mathcal A$.
+To bound the $YE_0$ marginal, we seek amplitudes satisfying
+\begin{align}\label{eq:sketch-component-targets}
+ \begin{aligned}
+ \int\bigl\||v_\Lambda(x,y)\rangle-|w_\Lambda(x,y)\rangle\bigr\|^2\,dx\,dy
+   &\le\epsA,\\
+ \int[w_\Lambda(x,y)]\,dx
+   &\le2^{n\bar\chi+\Delta_{\mathrm{th}}}
+          \gamma_{s_\Lambda}(y)\rho_{E_0}^{\Lambda},
+ \end{aligned}
+\end{align}
+uniformly in $\Lambda$, with the second inequality holding for almost
+every $y$. Here $u$ is the score test's confidence parameter, $t>0$
+controls the filtering, and
+\[
+ \epsA=\max\{2e^{-t},e^{-u}\},
+ \qquad
+ \Delta_{\mathrm{th}}=\frac{(2+\sqrt2)\sqrt{nt}+t}{\ln2}.
+\]
+The first estimate limits the approximation error; the second supplies
+the Gaussian product reference needed in Proposition~\ref{prop:main-continuous-record}.
+
+There are two cases, according to whether $g(\Lambda)$ belongs to $\Gamma$.
+For $g(\Lambda)\notin\Gamma$, define $|w_\Lambda(x,y)\rangle=0$.
+The operator bound then holds trivially, and the score test gives
+\[
+ \int\bigl\||v_\Lambda(x,y)\rangle-|w_\Lambda(x,y)\rangle\bigr\|^2\,dx\,dy
+   =\Prob_{g(\Lambda)}(\mathcal A)\le e^{-u}\le\epsA.
+\] 
+It remains to construct $|w_\Lambda\rangle$ for $g(\Lambda)\in\Gamma$.
+Gaussian conditioning gives $\rho_{E_0\mid y}^{\Lambda}$ a covariance
+independent of $y$; only its displacement depends on $y$.
+Displacements are unitary, so these conditional states have the same
+density-operator eigenvalues. Writing $S$ for von Neumann entropy in bits,
+the Gaussian product structure and the definition of $\Gamma$ give
+\[
+ S(\rho_{E_0}^{\Lambda})-S(\rho_{E_0\mid y}^{\Lambda})
+   =n\chi(g(\Lambda))\le n\bar\chi.
+\]
+Before restriction to the acceptance event $\mathcal A$, the $YE_0$ density at $y$ is
+$\gamma_{s_\Lambda}(y)\rho_{E_0\mid y}^{\Lambda}$. The operator bound we want to prove therefore compares this conditional state with the average state
+$\rho_{E_0}^{\Lambda}$. Such a comparison is stronger than the entropy
+bound: for a unit eigenvector $|e_i\rangle$ of $\rho_{E_0}^{\Lambda}$
+with eigenvalue $\lambda_i>0$, any factor $C$ satisfying
+$\rho_{E_0\mid y}^{\Lambda}\le C\rho_{E_0}^{\Lambda}$ must obey
+\[
+ C\ge\frac{\langle e_i|\rho_{E_0\mid y}^{\Lambda}|e_i\rangle}{\lambda_i}.
+\]
+The entropy difference alone does not control these ratios; a small
+average-state eigenvalue can require a large comparison factor.
+
+To bridge this gap between the von Neumann entropy difference and an
+operator inequality, the filters play the role of an explicit,
+amplitude-level asymptotic equipartition property: they smooth away the
+atypical spectral tails of the $n$-copy product states so that the
+smoothed conditional state obeys an operator bound governed by
+$n\chi(g(\Lambda))+\Delta_{\mathrm{th}}$. Specifically, we construct
+$|w_\Lambda\rangle$ by first capping large conditional eigenvalues, then
+attenuating contributions along eigenvectors with small average-state
+eigenvalues. Let $\lambda_i$ and $\mu_j$ denote the
+positive eigenvalues of $\rho_{E_0}^{\Lambda}$ and
+$\rho_{E_0\mid y}^{\Lambda}$, respectively. Their spectral weights give
+\[
+ \sum_i\lambda_i(-\log_2\lambda_i)=S(\rho_{E_0}^{\Lambda}),
+ \qquad
+ \sum_j\mu_j(-\log_2\mu_j)=S(\rho_{E_0\mid y}^{\Lambda}).
+\]
+The negative logarithms concentrate around these means. Applying
+Lemma~\ref{lem:thermal-concentration} to the $2n$ unconditional and
+$n$ conditional thermal factors gives the thresholds
+\[
+ \alpha=2^{-S(\rho_{E_0}^{\Lambda})}e^{-2\sqrt{nt}-t},
+ \qquad
+ \beta=2^{-S(\rho_{E_0\mid y}^{\Lambda})}e^{\sqrt{2nt}},
+\]
+for which the two spectral tails have small total weight:
+\[
+ \sum_{i:\,\lambda_i<\alpha}\lambda_i\le e^{-t},
+ \qquad
+ \sum_{j:\,\mu_j>\beta}\mu_j\le e^{-t}.
+\]
+Define the state-dependent filters
+\[
+ \begin{aligned}
+ F_\Lambda&=f_\alpha(\rho_{E_0}^{\Lambda}),
+ &f_\alpha(s)&=\sqrt{\min\{1,s/\alpha\}},\\
+ G_{\Lambda,y}&=g_\beta(\rho_{E_0\mid y}^{\Lambda}),
+ &g_\beta(s)&=\sqrt{\beta/\max\{\beta,s\}},\qquad s\ge0.
+ \end{aligned}
+\]
+Each scalar function acts in the eigenbasis of its density operator:
+$F_\Lambda$ multiplies an eigenvector of $\rho_{E_0}^{\Lambda}$ with
+eigenvalue $s$ by $f_\alpha(s)$, and $G_{\Lambda,y}$ acts analogously
+on the eigenvectors of $\rho_{E_0\mid y}^{\Lambda}$. Both filters are
+positive contractions. The scalar inequalities
+$f_\alpha(s)^2\le s/\alpha$ and
+$s\,g_\beta(s)^2=\min\{s,\beta\}\le\beta$ give
+\[
+ F_\Lambda^2\le\rho_{E_0}^{\Lambda}/\alpha,
+ \qquad
+ G_{\Lambda,y}\rho_{E_0\mid y}^{\Lambda}G_{\Lambda,y}
+   \le\beta I_{E_0}.
+\]
+We finally define
+\[
+ |w_\Lambda(x,y)\rangle
+   =F_\Lambda G_{\Lambda,y}|v_\Lambda(x,y)\rangle
+ \qquad\bigl(g(\Lambda)\in\Gamma\bigr).
+\]
+Dropping the acceptance restriction when integrating
+the positive density gives
+\[
+ \begin{aligned}
+ \int[w_\Lambda(x,y)]\,dx
+ &\le\gamma_{s_\Lambda}(y)
+       F_\Lambda G_{\Lambda,y}\rho_{E_0\mid y}^{\Lambda}
+       G_{\Lambda,y}F_\Lambda\\
+ &\le\beta\gamma_{s_\Lambda}(y)F_\Lambda^2\\
+ &\le(\beta/\alpha)\gamma_{s_\Lambda}(y)\rho_{E_0}^{\Lambda}.
+ \end{aligned}
+\]
+The thresholds give precisely the desired exponent:
+\[
+ \log_2(\beta/\alpha)
+   =n\chi(g(\Lambda))+\Delta_{\mathrm{th}}
+   \le n\bar\chi+\Delta_{\mathrm{th}}.
+\]
+The spectral tail bounds also control the weight affected by each filter:
+\[
+ \Tr[(I-F_\Lambda^2)\rho_{E_0}^{\Lambda}]\le e^{-t},
+ \qquad
+ \Tr[(I-G_{\Lambda,y}^2)\rho_{E_0\mid y}^{\Lambda}]
+   \le e^{-t}.
+\]
+Although $F_\Lambda$ and $G_{\Lambda,y}$ do not commute,
+Lemma~\ref{lem:averaged-disturbance} and
+Corollary~\ref{lem:gaussian-component} in Appendix~\ref{app:concentration}
+show that the integrated squared-amplitude disturbance is at most
+$2e^{-t}\le\epsA$. Thus the amplitudes $|w_\Lambda\rangle$ satisfy both
+estimates in~\eqref{eq:sketch-component-targets}.
+
+\subsection{Combining the components and recovering the records}
+\label{v024:04-sketch:s5}\label{rev:return-records}
+We now use the two component estimates to construct one approximation
+for the full purification, then transfer it to the original data.
+The accepted heterodyne output of $|\Psi\rangle$ is
+\[
+ \Psi_{XYE_0}^{\mathcal A}
+   =\int[x,y]_{XY}\otimes[v_\Psi(x,y)]\,dx\,dy.
+\]
+Here $[x,y]_{XY}$ labels the classical records, and the integral
+represents the classical--quantum state with operator density
+$[v_\Psi(x,y)]$ on $E_0$. 
+
+First combine the modified vectors with the coefficients $a_\Psi$:
+\[
+ |\widehat w_\Psi(x,y)\rangle
+   =\int a_\Psi(\Lambda)|w_\Lambda(x,y)\rangle\,d\nu_\eta(\Lambda).
+\]
+The coherent sum is taken before the outer product, retaining the cross
+terms between Gaussian components.
+Apply Cauchy--Schwarz to the integral over $\Lambda$ for each $(x,y)$,
+then integrate over the records. The coefficient bound and the uniform
+component error give
+\[
+ \begin{aligned}
+ &\int\bigl\||v_\Psi(x,y)\rangle-|\widehat w_\Psi(x,y)\rangle\bigr\|^2\,dx\,dy\\
+ &\quad\le\left(\int|a_\Psi(\Lambda)|^2\,d\nu_\eta(\Lambda)\right)
+   \int\!\left(\int\bigl\||v_\Lambda(x,y)\rangle-|w_\Lambda(x,y)\rangle\bigr\|^2\,dx\,dy\right)d\nu_\eta(\Lambda)\\
+ &\quad\le\cDF\epsA,
+ \end{aligned}
+\]
+since $\nu_\eta$ is a probability measure.
+
+To obtain a subnormalised state, set
+\[
+ \begin{aligned}
+ s_\Psi&=\max\!\left\{1,
+   \left(\int\|\,|\widehat w_\Psi(x,y)\rangle\|^2\,dx\,dy\right)^{1/2}\right\},\\
+ |w_\Psi(x,y)\rangle&=|\widehat w_\Psi(x,y)\rangle/s_\Psi.
+ \end{aligned}
+\]
+Then $\int\|\,|w_\Psi(x,y)\rangle\|^2\,dx\,dy\le1$.
+Since $\int\|\,|v_\Psi(x,y)\rangle\|^2\,dx\,dy\le1$, scaling down onto
+the unit $L^2$ ball cannot increase the distance to $|v_\Psi\rangle$
+(as follows from Cauchy--Schwarz):
+\[
+ \begin{aligned}
+ \int\bigl\||v_\Psi(x,y)\rangle-|w_\Psi(x,y)\rangle\bigr\|^2\,dx\,dy
+ &\le\int\bigl\||v_\Psi(x,y)\rangle-|\widehat w_\Psi(x,y)\rangle\bigr\|^2\,dx\,dy\\
+ &\le\cDF\epsA.
+ \end{aligned}
+\]
+Applying Cauchy--Schwarz to the inner product with an arbitrary vector
+also gives
+\[
+ [w_\Psi(x,y)]\le[\widehat w_\Psi(x,y)]
+   \le\cDF\int[w_\Lambda(x,y)]\,d\nu_\eta(\Lambda).
+\]
+Define
+\[
+ \widetilde\Psi_{XYE_0}^{\mathcal A}
+   =\int[x,y]_{XY}\otimes[w_\Psi(x,y)]\,dx\,dy.
+\]
+For any vectors $|v\rangle,|w\rangle$, the outer-product inequality is
+\[
+ \|[v]-[w]\|_1
+ \le\bigl(\|\,|v\rangle\|+\|\,|w\rangle\|\bigr)
+       \bigl\||v\rangle-|w\rangle\bigr\|.
+\]
+Applying this at each $(x,y)$, integrating and using Cauchy--Schwarz
+gives the trace-distance bound below. Integrating the bound on
+$[w_\Psi(x,y)]$ over $x$ and using~\eqref{eq:sketch-component-targets}
+gives the operator bound.
+The two conclusions are
+\[
+ \begin{aligned}
+ \bigl\|\Psi_{XYE_0}^{\mathcal A}
+      -\widetilde\Psi_{XYE_0}^{\mathcal A}\bigr\|_1
+    &\le2\sqrt{\cDF\epsA},\\
+ \widetilde\Psi_{YE_0}^{\mathcal A}
+    &\le\cDF\,2^{n\bar\chi+\Delta_{\mathrm{th}}}
+       \int\gamma_{s_\Lambda,Y}\otimes\rho_{E_0}^{\Lambda}
+               \,d\nu_\eta(\Lambda).
+ \end{aligned}
+\]
+
+We have obtained both bounds for the measured purification on $XYE_0$.
+We now transfer them to the original, possibly non-symmetric data and
+Eve's system $E$. Write $\rho_{XYE}^{\le K,\mathcal A}$ for the accepted
+heterodyne output of the truncated original input $\rho_{ABE}^{\le K}$,
+without renormalising. It retains the original correlations with $E$;
+$\Psi_{XYE_0}^{\mathcal A}$ comes from the invariant purification on
+$ABE_0$.
+
+Let $\mathcal R_{\mathrm{rec}}$ denote the operation that applies
+$\widehat{\mathcal R}$ to $E_0$, undoes the recorded rotation on $X,Y$,
+and discards $\mathfrak T$. Rotation invariance of $\mathcal A$ gives
+\[
+ \mathcal R_{\mathrm{rec}}(\Psi_{XYE_0}^{\mathcal A})
+    =\rho_{XYE}^{\le K,\mathcal A},
+ \qquad
+ \widetilde\rho_{XYE}
+    :=\mathcal R_{\mathrm{rec}}(\widetilde\Psi_{XYE_0}^{\mathcal A}).
+\]
+This completely positive, trace-nonincreasing operation contracts the
+trace distance. It also preserves the operator bound: isotropy gives
+$\gamma_s(Uy)=\gamma_s(y)$, so the recovered reference is
+\[
+ R_{YE}=\int\gamma_{s_\Lambda,Y}\otimes
+   \Tr_{\mathfrak T}
+       \widehat{\mathcal R}(\rho_{E_0}^{\Lambda})\,d\nu_\eta(\Lambda).
+\]
+Appendix~\ref{app:recovery} gives the recovery construction and
+coordinate-inversion check.
+Adding the cutoff error proves Proposition~\ref{prop:main-continuous-record}, with
+\[
+ \Deltafin=\Delta_{\mathrm{th}}+\log_2\cDF,
+ \qquad
+ \epsred=2\sqrt q+2\sqrt{\cDF\epsA}.
+\]

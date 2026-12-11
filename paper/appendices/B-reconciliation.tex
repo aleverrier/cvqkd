@@ -1,0 +1,123 @@
+\section{Finite multidimensional reconciliation and score reconstruction}
+\label{app:reconciliation}
+
+We specify the quantised multidimensional reconciliation message $\Mrec$
+and bound the reconstruction error it introduces into Alice's upper score
+$T_{\mathrm{up}}$, establishing the inclusion $\mathsf{ok}\subseteq\mathcal A$
+used in Section~\ref{sec:security-goal}.
+
+\subsection{Quantised eight-dimensional rotation}
+
+With $n\in4\N$, group Bob's record $Y\in\C^n\simeq\R^{2n}$ into
+$N_b=n/4$ real eight-dimensional blocks $y^{(b)}\in\R^8$, with norms
+$r_b=\|y^{(b)}\|$ and unit directions $v_b=y^{(b)}/r_b$ ($v_b=e_1$ if
+$r_b=0$). Partition Bob's uniform raw key $Z\in\{0,1\}^{2n}$ into
+eight-bit words $z_b\in\{0,1\}^8$ and set
+$u(z_b)=8^{-1/2}((-1)^{z_{b,1}},\ldots,(-1)^{z_{b,8}})$.
+
+Fix eight real orthogonal $8\times8$ matrices $A_0,\ldots,A_7$ satisfying
+$A_0=I_8$ and $A_i^TA_j+A_j^TA_i=2\delta_{ij}I_8$ as in
+Ref.~\cite[Sec.~V.B and Lemma~4]{MD}. For any $\vartheta\in\R^8$, the
+linear combination $R_\vartheta=\sum_{i=0}^7\vartheta_iA_i$ satisfies
+\begin{align}\label{eq:rotation-norm}
+ R_\vartheta^TR_\vartheta&=\|\vartheta\|^2I_8.
+\end{align}
+For each block $b$, define $\theta_{b,i}=u(z_b)^TA_iv_b$ ($0\le i\le7$)
+and $\theta_b=(\theta_{b,0},\ldots,\theta_{b,7})$. By
+Ref.~\cite[Lemma~4]{MD}, $\|\theta_b\|=1$, $R_{\theta_b}v_b=u(z_b)$,
+$v_b=R_{\theta_b}^Tu(z_b)$, and for fixed $u(z_b)$ the map
+$v_b\mapsto\theta_b$ is orthogonal.
+
+Fix a radial step $\Delta_r>0$, an integer directional resolution $J\ge1$,
+and a radial cap $r_{\max}\ge\sqrt{nB_+}$ that is an integer multiple of
+$\Delta_r$. Bob's finite reconciliation announcement $\Mrec$ consists of
+the quantised radii and rotation coefficients
+\begin{align}\label{eq:rec-quantisation}
+ \widehat r_b&=\Delta_r\left\lfloor\frac{\min(r_b,r_{\max})}{\Delta_r}\right\rfloor,
+ &\widehat\theta_{b,i}&=J^{-1}\lfloor J\theta_{b,i}\rfloor
+ \qquad(1\le b\le N_b,\ 0\le i\le7).
+\end{align}
+Given a decoded candidate $\widehat Z=(\widehat z_1,\ldots,\widehat z_{N_b})$,
+Alice reconstructs $\widehat Y\in\C^n$ blockwise by
+$\widehat y^{(b)}=\widehat r_b R_{\widehat\theta_b}^Tu(\widehat z_b)$.
+
+\begin{lemma}[Independence of the target and announcement]\label{lem:reference-law}
+Let $\mathcal K$ be the classical stochastic map sending $Y$ to
+$(Z,\Mrec)$ before Bob's norm test, and let $u_Z=2^{-2n}I_Z$ be the
+uniform state on $\{0,1\}^{2n}$. For every isotropic complex Gaussian
+density $\gamma_s$ ($s>0$), there is a law $q_{\Mrec}^s$ such that
+$\mathcal K(\gamma_s)=u_Z\otimes q_{\Mrec}^s$.
+\end{lemma}
+\begin{proof}
+Under $\gamma_s$, the blocks $y^{(b)}$ are independent isotropic real
+Gaussian vectors, so each norm $r_b$ is independent of its uniformly
+distributed direction $v_b$. For fixed $u(z_b)$, the orthogonality of
+$v_b\mapsto\theta_b$ implies that $\theta_b$ is uniform on the unit
+sphere independently of $z_b$~\cite[Sec.~V.C]{MD}. Adjoining $r_b$,
+applying the deterministic quantisers~\eqref{eq:rec-quantisation} and
+taking the product over blocks yields $\mathcal K(\gamma_s)=u_Z\otimes q_{\Mrec}^s$.
+\end{proof}
+
+\subsection{Reconstruction error and conservative upper score}
+
+On the correct-guess branch $\widehat Z=Z$ passing Bob's norm test
+$\|Y\|^2\le nB_+$, no block radius is clipped since $r_b\le\sqrt{nB_+}\le r_{\max}$.
+Thus $0\le r_b-\widehat r_b<\Delta_r$ and $\|\theta_b-\widehat\theta_b\|\le\sqrt8/J$.
+By~\eqref{eq:rotation-norm},
+\[
+ \|y^{(b)}-\widehat y^{(b)}\|
+ \le(r_b-\widehat r_b)+\widehat r_b\|R_{\theta_b-\widehat\theta_b}\|_{\mathrm{op}}
+ \le\Delta_r+r_b\frac{\sqrt8}{J}.
+\]
+Taking the Euclidean norm over all $N_b=n/4$ blocks with
+$\sum_b r_b^2=\|Y\|^2\le nB_+$ gives
+\begin{align}\label{eq:reconstruction-error}
+ \|Y-\widehat Y\|&\le D_{\mathrm{rec}}
+ :=\sqrt{N_b}\,\Delta_r+\sqrt{nB_+}\frac{\sqrt8}{J}
+ =\sqrt n\left(\frac{\Delta_r}{2}+\frac{\sqrt{8B_+}}{J}\right).
+\end{align}
+Consequently, $e_B=\|Y\|^2/n$ is bounded above by $e_{B,\mathrm{upper}}$,
+and the real and imaginary parts of $X^\dagger Y/n$ differ from those of
+$e_{\mathrm{centre}}=X^\dagger\widehat Y/n$ by at most $\eps_{\mathrm{rec}}$, where
+\begin{align}\label{eq:main-interval-definitions}
+ e_{B,\mathrm{upper}}&=\frac1n\sum_{b=1}^{N_b}(\widehat r_b+\Delta_r)^2,
+ &e_{\mathrm{centre}}&=\frac{X^\dagger\widehat Y}{n},
+ &\eps_{\mathrm{rec}}&=\frac{\|X\|D_{\mathrm{rec}}}{n}.
+\end{align}
+Alice's conservative upper score is
+\begin{align}\label{eq:upper-score}
+ T_{\mathrm{up}}
+ =(\delta+|a|^2)e_A+e_{B,\mathrm{upper}}
+  -2\Rea(\bar a e_{\mathrm{centre}})
+  +2\bigl(|\Rea a|+|\Ima a|\bigr)\eps_{\mathrm{rec}}.
+\end{align}
+Since $T(X,Y)=(\delta+|a|^2)e_A+e_B-2\Rea(\bar a X^\dagger Y/n)$ and
+$\bigl|\Rea\bigl(\bar a(X^\dagger Y/n-e_{\mathrm{centre}})\bigr)\bigr|
+\le(|\Rea a|+|\Ima a|)\eps_{\mathrm{rec}}$, we have
+$T(X,Y)\le T_{\mathrm{up}}$ whenever $e_B\le B_+$ and $\widehat Z=Z$.
+Together with Alice's checks $e_A\le A_+$ and $T_{\mathrm{up}}\le\tau$,
+this proves the inclusion used in Section~\ref{sec:security-goal}:
+\begin{align}\label{eq:good-acceptance}
+ \mathsf{ok}=\{\mathrm{accept}\}\cap\{\widehat Z=Z\}
+ \subseteq\{(X,Y)\in\mathcal A\}.
+\end{align}
+
+\begin{lemma}[Reconstruction excess in the score]\label{lem:score-reconstruction}
+When $\widehat Z=Z$, $e_A\le A_+$ and $e_B\le B_+$,
+\begin{align}\label{eq:score-reconstruction}
+ 0\le T_{\mathrm{up}}-T(X,Y)\le b_{\mathrm{rec}}
+ :=\Delta_r\sqrt{B_+}+\frac{\Delta_r^2}{4}
+  +4\bigl(|\Rea a|+|\Ima a|\bigr)\sqrt{A_+}
+   \left(\frac{\Delta_r}{2}+\frac{\sqrt{8B_+}}{J}\right).
+\end{align}
+\end{lemma}
+\begin{proof}
+Since $0\le r_b-\widehat r_b<\Delta_r$ and $N_b=n/4$, Cauchy--Schwarz
+gives
+$0\le e_{B,\mathrm{upper}}-e_B\le n^{-1}\sum_b(2\Delta_r r_b+\Delta_r^2)
+\le\Delta_r\sqrt{B_+}+\Delta_r^2/4$.
+Likewise $\eps_{\mathrm{rec}}\le\sqrt{A_+}(\Delta_r/2+\sqrt{8B_+}/J)$,
+and the correlation discrepancy plus its interval margin contributes at
+most $4(|\Rea a|+|\Ima a|)\eps_{\mathrm{rec}}$. Summing both terms
+yields~\eqref{eq:score-reconstruction}.
+\end{proof}

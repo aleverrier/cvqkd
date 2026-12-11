@@ -1,0 +1,47 @@
+\begin{figure}[!ht]
+\centering
+\definecolor{diagblue}{RGB}{64,89,160}
+\definecolor{diagink}{RGB}{34,34,34}
+\begin{tikzpicture}[
+  box/.style={draw=diagblue!60,fill=diagblue!5,rounded corners=2.2pt,
+    line width=.65pt,inner sep=5pt,align=center,font=\small,
+    minimum width=102mm,text=diagink},
+  link/.style={-{Stealth[length=2mm,width=1.5mm]},draw=diagblue!75,
+    line width=.75pt},
+  edge text/.style={anchor=west,align=flush left,text width=46.5mm,
+    font=\footnotesize,text=diagink,inner sep=0pt}
+]
+\node[box] (a) at (0,0) {
+  \textbf{Gaussian components allowed by the test}\\[2pt]
+  Holevo information at most $n\bar\chi$\\
+  Excluded components pass with probability at most $e^{-u}$};
+\node[box] (b) at (0,-2.85) {
+  \textbf{Nearby state on the original data}\\[2pt]
+  $\|\rho_{XYE}^{\mathcal A}-\widetilde\rho_{XYE}\|_1\le\epsred$,
+  \qquad $\widetilde\rho_{YE}\le2^bR_{YE}$\\
+  $b=n\bar\chi+\Deltafin$};
+\node[box] (c) at (0,-5.35) {
+  \textbf{Raw key after public communication}\\[2pt]
+  $H_{\min}(Z\mid Q_0)_{\widetilde\rho^{\mathrm{ok}}}\ge h=2n-b-m-r$};
+\node[box] (d) at (0,-7.35) {
+  \textbf{Secret key}\\[2pt]
+  $\ell\le h-2\log_2(1/\epsPA)$\\
+  Security error at most $\epsred+2^{-r}+\epsPA/2$};
+
+\draw[link] (a.south) -- (b.north)
+  node[midway,right=3.5mm,edge text] {Smooth and combine Gaussian\\
+    amplitudes; recover Eve and\\undo rotation (Sec.~\ref{sec:proof-strategy})};
+\draw[link] (b.south) -- (c.north)
+  node[midway,right=3.5mm,edge text] {Reconciliation, verification\\and acceptance (Secs.~\ref{v024:03-security-goal:s2}--\ref{v024:03-security-goal:s4})};
+\draw[link] (c.south) -- (d.north)
+  node[midway,right=3.5mm,edge text] {Privacy amplification (Sec.~\ref{v024:03-security-goal:s4})};
+\end{tikzpicture}
+\caption{\textbf{From Gaussian information to a secret key.}
+The Gaussian amplitudes are combined coherently. Their operator bound
+uses a mixture of Gaussian product references, as in
+Proposition~\ref{prop:main-continuous-record}. Applying the protocol's
+classical processing to the same auxiliary state gives the min-entropy
+bound~\eqref{eq:entropy-target-min} and the key-length
+condition~\eqref{eq:security-hashing-length}.}
+\label{fig:proof-overview}
+\end{figure}

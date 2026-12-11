@@ -1,0 +1,122 @@
+\begin{abstract}\label{rev:abstract}
+We establish composable finite-key security against general attacks for
+Gaussian-modulated continuous-variable quantum key distribution with
+heterodyne detection, without active symmetrisation. The proof builds on
+the Gaussian de Finetti theorem and a new operator inequality for
+continuous-variable states that bounds Eve's information before classical
+postprocessing. The security proof is formalised in Lean.
+\end{abstract}
+
+\section{Introduction}\label{sec:introduction}
+Continuous-variable quantum key distribution (CVQKD) uses the quadratures
+of light to establish a secret key between distant users. In
+Gaussian-modulated coherent-state protocols, Alice encodes two Gaussian
+random variables in the amplitude of a coherent state, and Bob measures
+the received light by homodyne~\cite{GG02,GG03} or heterodyne~\cite{WLB04}
+detection. These protocols combine a simple optical preparation with
+coherent receivers of the kind used in classical communication. Heterodyne
+detection is especially natural: it measures both quadratures without
+switching between measurement bases.
+
+The experimental development of CVQKD has made finite-key security a
+practical concern. Gaussian-modulated systems have demonstrated key
+generation with composable security against collective attacks~\cite{Jain22},
+including recent high-rate transmission over fibre links extending to
+100\,km~\cite{Wang25} (see Refs.~\cite{Pirandola20,Usenko26} for recent
+reviews). Our goal here is to provide a full security analysis addressing
+arbitrary joint (coherent) attacks on a finite block of signals. We work
+in the composable security framework to ensure that the final key is
+close to a shared uniform key independent of Eve, so it can be used
+safely in subsequent cryptographic applications~\cite{PortmannRenner22,TL17}.
+
+\subsection{Security proofs for continuous-variable protocols}
+\label{sec:intro-background}
+Asymptotic security proofs rely on the Devetak--Winter one-way
+key-distillation rate~\cite{DW05}, which reduces the problem to
+upper-bounding Eve's Holevo information. Gaussian optimality establishes
+that, at a fixed covariance, this information is maximised by a Gaussian
+state~\cite{NGA06,GPC06}.
+
+For a finite block, the observed covariance fluctuates, and the security
+analysis uses smooth min-entropy bounds in place of asymptotic entropy
+rates. Privacy amplification then gives a lower bound on the number of
+extractable secret bits~\cite[Sec.~5.6]{Renner05}. Against collective
+attacks---in which Eve applies the same interaction independently to each
+signal---a composable finite-key proof for coherent states and heterodyne
+detection was given in Ref.~\cite{L15}. Placing parameter estimation after
+reconciliation allowed the same data to be used for testing and key
+extraction. Further refinements of composable finite-key rate bounds are
+given in Ref.~\cite{PP24}.
+
+A second issue is extending security against collective attacks to
+arbitrary joint attacks on the entire block. Entropic uncertainty
+relations give direct finite-key proofs against coherent attacks for
+squeezed-state protocols with homodyne detection~\cite{Furrer12,Furrer14}.
+Symmetry-based reductions instead relate general attacks to simpler
+families of states. Infinite-dimensional de Finetti theorems~\cite{RC09}
+and the use of energy tests with postselection~\cite{CKR09,LGRRC13}
+established this route for continuous-variable systems. The Gaussian
+de Finetti theorem exploits the stronger symmetry of the optical part of
+the protocol under passive linear-optical transformations, which mix
+modes while preserving their total energy~\cite{GD,SU}. It reduces the
+analysis of general attacks to Gaussian product states and is the
+starting point of our proof.
+
+\subsection{Symmetry and classical postprocessing}
+\label{sec:intro-symmetry}
+Applying this security reduction to a practical protocol raises a
+difficulty: the optical symmetry need not be preserved by classical
+postprocessing, particularly reconciliation. The original security proof
+therefore included an active symmetrisation step in which Alice and Bob
+apply a common random rotation to their full measurement vectors~\cite{GD}.
+Its quadratic computational and randomness cost in the block length makes
+it prohibitively expensive for the large blocks ($n\sim 10^8$) used in
+finite-key CVQKD.
+
+The way around this difficulty is to bound Eve's information before
+analysing the classical postprocessing that extracts the
+key~\cite{Portmann17}. Earlier work adapted this approach to two-way
+CVQKD~\cite{GDL19} and supplied a resource-efficient energy test without
+active symmetrisation~\cite{Lupo21}, but left open a complete finite-key
+analysis for the standard one-way heterodyne protocol.
+
+\subsection{The present work}
+\label{sec:intro-contribution}
+We give a complete composable finite-key security proof for
+Gaussian-modulated coherent-state QKD with heterodyne detection and
+reverse reconciliation. The protocol is secure against arbitrary joint
+attacks and requires neither active symmetrisation nor a covariant
+postprocessing step. It uses finite-precision multidimensional
+reconciliation~\cite{MD,JKL11}, finite public messages, and parameter
+estimation after reconciliation.
+
+Our proof combines the Gaussian de Finetti reduction with a new operator
+inequality for continuous-variable states. The inequality controls Eve's
+information before classical postprocessing while retaining Alice's
+unrotated record, allowing us to analyse the actual reconciliation and
+acceptance rules with explicit finite-size corrections. A further
+ingredient is a global affine upper bound on the Gaussian Holevo
+information obtained from a single quadratic statistic, which replaces
+optimisation over a multidimensional confidence region. For $n=10^8$
+signals over $10\,\mathrm{km}$ of standard fibre at security parameter
+$10^{-10}$, the resulting bound retains roughly $88\%$ of the asymptotic
+key rate, with the de Finetti reduction costing only
+$\sim 10^{-6}$ bits per signal.
+
+\label{rev:intro-lean}
+An accompanying Lean development\footnote{\url{https://github.com/aleverrier/cvqkd}}
+checks the finite-key security and correctness bounds of
+Theorem~\ref{thm:security}. The formal proof includes continuous
+measurement records and arbitrary separable quantum systems held by Eve.
+It retains both parties' keys, the public transcript and all abort
+branches. Appendix~\ref{app:formalisation} details the scope and
+verification of the formalisation.
+
+The remainder of the paper is organised as follows. Section~\ref{sec:protocol}
+specifies the protocol, and Section~\ref{sec:statistics} develops the
+optical symmetry and single-statistic affine Holevo bound.
+Section~\ref{sec:security-rates} states our main finite-key security
+theorem and numerical rates. Sections~\ref{sec:overview}
+and~\ref{sec:proof-strategy} prove the theorem, Section~\ref{sec:discussion}
+discusses open directions, and Appendices~\ref{app:holevo-score}--\ref{app:formalisation}
+collect key technical derivations.

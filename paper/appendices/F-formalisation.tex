@@ -1,0 +1,54 @@
+\section{Lean formalisation}\label{app:formalisation}
+
+The accompanying Lean development checks the finite-key security and
+correctness bounds of Theorem~\ref{thm:security} for any interior
+reference $g_*\in\mathcal G$ and any conservatively rounded tangent score
+as in Appendix~\ref{app:score-coefficients}, under its explicit protocol
+and parameter hypotheses. It retains the positive Holevo multiplier
+$\kappa_{\mathrm H}$, proves conservative coefficient rounding, and
+normalises the score and threshold exactly without a second rounding. The
+formal statement covers arbitrary permitted whole-block CPTP attacks on
+the full trace class, arbitrary complete separable complex Hilbert spaces
+for Eve, and continuous measurement records.
+
+Within the checked dependency chain, the Gaussian component estimates
+construct the optical approximation, and the same auxiliary state on
+$(X,Y,E)$ supplies its mass, distance and marginal-domination bounds;
+applying the actual good-branch classical postprocessing then proves
+(rather than assumes) the operator entropy certificate and finite-message
+leakage bound. The formal protocol models a measurable decoder independent
+of the verification seed and tag, announces the privacy-amplification seed
+only on acceptance, and retains both actual final keys, the actual
+public--Eve marginal and all abort branches without renormalising accepted
+states. Since actual and ideal abort blocks coincide, this
+establishes~\eqref{eq:security-compact} under~\eqref{eq:key-length-compact}
+together with $\Prob[\mathrm{accept}\text{ and }K_A\ne K_B]\le2^{-r}$.
+
+The accompanying repository (\url{https://github.com/aleverrier/cvqkd},
+preserving the checked formalisation snapshot \texttt{d631a86b} byte for byte)
+provides the principal endpoints
+{\small\path{CVQKD.V035.integrated_finite_key_security}} and
+{\small\path{CVQKD.V035.integrated_finite_key_security_grid}}.
+The development uses
+Lean~4.33.1~\cite{Lean4}, Mathlib~\cite{Mathlib} and
+\href{https://github.com/leanprover-community/physlib}{Physlib}
+(pinned at commit
+{\small\texttt{6a09b2d1761a0d4430083045a247eb121d8da260}},
+incorporating Lean QuantumInfo~\cite{LeanQuantumInfo}). A fresh
+warning-strict build and native Lean kernel replay cover all 448 project
+modules in the endpoint closure. Actual axiom audits over 8,741 project
+declarations confirm that the compiled expression closure depends only on
+the standard logical axioms \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound}. Pinned third-party objects were imported; a
+fresh source rebuild of those libraries and an independently implemented
+kernel replay are not claimed, and correspondence with the manuscript
+prose is a separate informal audit.
+
+Several auxiliary statements remain outside the checked finite-key
+endpoint: the optimised scalar conditional min-entropy functional and its
+equivalence to the witnessed operator bound; the complete asymptotic
+limit of Appendix~\ref{app:scaling} (beyond polynomial growth of $\cDF$
+and vanishing penalties per signal under explicit sequence hypotheses);
+general Chernoff tail formulas; and certification of the numerical
+illustrations and decoder-performance assumptions. None of these
+obligations enters the direct finite-key operator proof.

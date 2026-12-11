@@ -1,0 +1,155 @@
+\section{Concentration and non-commuting Gaussian filtering}
+\label{app:concentration}\label{sec:gaussian}
+
+This appendix establishes the two concentration inequalities used in
+Sections~\ref{sec:statistics} and~\ref{sec:proof-strategy} and proves the
+disturbance bound for the non-commuting spectral filters of
+Section~\ref{sec:gaussian-smoothing}.
+
+\subsection{Score concentration}
+
+\begin{lemma}[Concentration of the score]\label{lem:quadratic-score}
+For $g\in\mathcal G$, let $\Prob_g$ be the law of $n$ independent
+Gaussian record pairs with moment matrix $\Sigma(g)$, let
+$M\succeq0$ be a nonzero $2\times2$ Hermitian matrix, and set
+$T=\Tr(M\widehat\Sigma)$ and $\mu_g=\Tr(M\Sigma(g))$. With
+$\kappa_-(u)=1-\sqrt{2u/n}$ ($0<u<n/2$) and
+$\kappa_+(v)=1+\sqrt{2v/n}+v/n$ ($v>0$),
+\begin{align}\label{eq:quadratic-tails}
+ \Prob_g\{T<\mu_g\kappa_-(u)\}&\le e^{-u},
+ &\Prob_g\{T>\mu_g\kappa_+(v)\}&\le e^{-v}.
+\end{align}
+\end{lemma}
+\begin{proof}
+Let $\lambda_1,\lambda_2\ge0$ be the eigenvalues of
+$\Sigma(g)^{1/2}M\Sigma(g)^{1/2}$; then $\mu_g=\lambda_1+\lambda_2>0$,
+and $n(T-\mu_g)$ is a sum of independent centred real $\chi^2_1$
+variables with each weight $\lambda_j/2$ repeated $2n$ times. The weight
+vector $\boldsymbol\omega$ obeys
+$\|\boldsymbol\omega\|_2^2=n(\lambda_1^2+\lambda_2^2)/2\le n\mu_g^2/2$
+and $\|\boldsymbol\omega\|_\infty\le\mu_g/2$. Substituting these bounds
+into the Laurent--Massart inequality~\cite[Lemma~1]{LaurentMassart00}
+and dividing by $n$ gives~\eqref{eq:quadratic-tails}.
+\end{proof}
+
+\subsection{Uniform concentration of thermal surprisals}
+
+For a single thermal mode with geometric parameter $\varrho\in(0,1)$ and
+eigenvalue probabilities $p_k=(1-\varrho)\varrho^k$ ($k\ge0$), let
+$\mathsf N$ have law $(p_k)$ and define the surprisal
+$\mathsf J=-\ln p_{\mathsf N}=-\ln(1-\varrho)-\mathsf N\ln\varrho$,
+whose mean is the entropy in nats
+$S_{\mathrm{th}}(\varrho)=-\ln(1-\varrho)-\varrho(\ln\varrho)/(1-\varrho)$.
+For the vacuum $\varrho=0$, set $\mathsf J=S_{\mathrm{th}}(0)=0$.
+
+\begin{lemma}[Thermal concentration]\label{lem:thermal-concentration}
+For $N\ge1$ independent thermal modes with parameters
+$\varrho_1,\ldots,\varrho_N\in[0,1)$, let
+$J_{\mathrm{tot}}=\sum_{i=1}^N\mathsf J_i$ and
+$S_{\mathrm{tot}}=\sum_{i=1}^N S_{\mathrm{th}}(\varrho_i)$. For every $t>0$,
+\begin{align}\label{eq:thermal-tail}
+ \Prob\{J_{\mathrm{tot}}-S_{\mathrm{tot}}>\sqrt{2Nt}+t\}&\le e^{-t},
+ &\Prob\{S_{\mathrm{tot}}-J_{\mathrm{tot}}>\sqrt{2Nt}\}&\le e^{-t}.
+\end{align}
+\end{lemma}
+\begin{proof}
+For $\varrho\in(0,1)$, set $a_{\mathrm{th}}=-\ln\varrho>0$. The
+cumulant-generating function
+$f_\varrho(z)=\ln\E e^{z(\mathsf J-S_{\mathrm{th}}(\varrho))}$ ($z<1$)
+satisfies $f_\varrho(0)=f'_\varrho(0)=0$ and
+\[
+ f''_\varrho(z)=\frac{a_{\mathrm{th}}^2}{4\sinh^2((1-z)a_{\mathrm{th}}/2)}
+ \le\frac{1}{(1-z)^2}\qquad(z<1),
+\]
+using $\sinh u\ge u$ for $u>0$. Integrating twice from $0$ yields
+$f_\varrho(z)\le z^2/[2(1-z)]$ for $0\le z<1$ and $f_\varrho(z)\le z^2/2$
+for $z\le0$, uniformly in $\varrho\in(0,1)$; the same bounds hold
+trivially for $\varrho=0$. Summing over $N$ independent modes multiplies
+both bounds by $N$, and the standard exponential-moment tail
+inversion~\cite[Sec.~4.1]{LaurentMassart00} gives~\eqref{eq:thermal-tail}.
+\end{proof}
+
+\subsection{Disturbance of the non-commuting spectral filters}
+
+For a fixed Gaussian component $\Lambda\in\D$, let
+$F=F_\Lambda=f_\alpha(\rho_{E_0}^\Lambda)$ and
+$G_y=G_{\Lambda,y}=g_\beta(\rho_{E_0\mid y}^\Lambda)$ be the positive
+contractions defined in Section~\ref{sec:gaussian-smoothing}, with
+thresholds
+$\alpha=2^{-S(\rho_{E_0}^\Lambda)}e^{-2\sqrt{nt}-t}$ and
+$\beta=2^{-S(\rho_{E_0\mid y}^\Lambda)}e^{\sqrt{2nt}}$ ($t>0$).
+
+\begin{lemma}[Error from the two filters]\label{lem:averaged-disturbance}
+For every $\Lambda\in\D$ and $t>0$,
+\begin{align}\label{eq:thermal-losses}
+ \Tr[(I-F^2)\rho_{E_0}^\Lambda]&\le e^{-t},
+ &\Tr[(I-G_y^2)\rho_{E_0\mid y}^\Lambda]&\le e^{-t},
+\end{align}
+and
+\begin{align}\label{eq:filter-disturbance}
+ \int\bigl\||v_\Lambda^0(x,y)\rangle-FG_y|v_\Lambda^0(x,y)\rangle\bigr\|^2\,dx\,dy
+ &\le 2e^{-t}.
+\end{align}
+\end{lemma}
+\begin{proof}
+By Appendix~\ref{app:optics}, $\rho_{E_0}^\Lambda$ is a product of $2n$
+thermal factors and $\rho_{E_0\mid y}^\Lambda$ is a product of $n$
+thermal factors (with spectrum independent of $y$). Because
+$0\le 1-f_\alpha(s)^2\le\boldsymbol1_{s<\alpha}$ and
+$0\le 1-g_\beta(s)^2\le\boldsymbol1_{s>\beta}$, applying
+Lemma~\ref{lem:thermal-concentration} with $N=2n$ (upper surprisal tail)
+and $N=n$ (lower surprisal tail) gives~\eqref{eq:thermal-losses}.
+
+For fixed $y$, set
+$M_y=\Tr(FG_y\rho_{E_0\mid y}^\Lambda G_yF)
+=\Tr(F^2G_y^2\rho_{E_0\mid y}^\Lambda)$. Since $G_y$ commutes with
+$\rho_{E_0\mid y}^\Lambda$, the product $G_y\rho_{E_0\mid y}^\Lambda$ is
+positive semidefinite, so $\Tr(FG_y\rho_{E_0\mid y}^\Lambda)$ is real;
+using $0\le F^2\le F\le I$ and $0\le G_y^2\le G_y\le I$ then gives
+\[
+ \Rea\Tr(FG_y\rho_{E_0\mid y}^\Lambda)
+ =\Tr(FG_y\rho_{E_0\mid y}^\Lambda)
+ \ge\Tr(FG_y^2\rho_{E_0\mid y}^\Lambda)
+ \ge\Tr(F^2G_y^2\rho_{E_0\mid y}^\Lambda)=M_y.
+\]
+Expanding the squared norm and integrating over $x$ using
+$\int[v_\Lambda^0(x,y)]\,dx=\gamma_{s_\Lambda}(y)\rho_{E_0\mid y}^\Lambda$
+gives
+\[
+ \int\bigl\||v_\Lambda^0\rangle-FG_y|v_\Lambda^0\rangle\bigr\|^2\,dx
+ =\gamma_{s_\Lambda}(y)\bigl(1+M_y-2\Rea\Tr(FG_y\rho_{E_0\mid y}^\Lambda)\bigr)
+ \le\gamma_{s_\Lambda}(y)(1-M_y).
+\]
+Set $\Theta=\int\gamma_{s_\Lambda}(y)G_y\rho_{E_0\mid y}^\Lambda G_y\,dy$.
+Since $G_y\rho_{E_0\mid y}^\Lambda G_y\le\rho_{E_0\mid y}^\Lambda$, we
+have $\Theta\le\rho_{E_0}^\Lambda$ and
+$1-\Tr\Theta=\int\gamma_{s_\Lambda}(y)\Tr[(I-G_y^2)\rho_{E_0\mid y}^\Lambda]\,dy\le e^{-t}$.
+Integrating over $y$ therefore yields
+\[
+ \int\bigl\||v_\Lambda^0\rangle-FG_y|v_\Lambda^0\rangle\bigr\|^2\,dx\,dy
+ \le 1-\Tr(F^2\Theta)
+ =(1-\Tr\Theta)+\Tr[(I-F^2)\Theta]
+ \le 2e^{-t},
+\]
+where the last step uses $I-F^2\ge0$, $\Theta\le\rho_{E_0}^\Lambda$ and
+\eqref{eq:thermal-losses}. Only $G_y\rho_{E_0\mid y}^\Lambda=\rho_{E_0\mid y}^\Lambda G_y$
+is used; $F$ and $G_y$ need not commute.
+\end{proof}
+
+\begin{corollary}[Component approximation]\label{lem:gaussian-component}
+With $|w_\Lambda(x,y)\rangle=FG_y|v_\Lambda(x,y)\rangle$ for
+$g(\Lambda)\in\Gamma$ and $|w_\Lambda(x,y)\rangle=0$ for
+$g(\Lambda)\notin\Gamma$, every $\Lambda\in\D$ satisfies the two
+estimates~\eqref{eq:sketch-component-targets} of
+Section~\ref{sec:gaussian-smoothing}.
+\end{corollary}
+\begin{proof}
+For $g(\Lambda)\in\Gamma$, restricting~\eqref{eq:filter-disturbance} to
+$\mathcal A$ preserves the disturbance bound $2e^{-t}\le\epsA$, and the
+operator bound follows from $F^2\le\rho_{E_0}^\Lambda/\alpha$,
+$G_y\rho_{E_0\mid y}^\Lambda G_y\le\beta I$ and $\chi(g(\Lambda))\le\bar\chi$
+as shown in Section~\ref{sec:gaussian-smoothing}. For
+$g(\Lambda)\notin\Gamma$, the operator bound is trivial and the squared
+error is $\Prob_{g(\Lambda)}(\mathcal A)\le e^{-u}\le\epsA$ by
+Lemma~\ref{lem:quadratic-score}.
+\end{proof}

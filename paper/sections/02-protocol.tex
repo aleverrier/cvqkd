@@ -1,0 +1,110 @@
+\section{The protocol}\label{sec:protocol}
+We use ideal coherent-state preparation, ideal heterodyne detection and
+an authenticated classical channel. All protocol parameters are fixed
+before transmission. Appendices~\ref{app:holevo-score}--\ref{app:energy}
+collect the score, reconciliation and reduction formulas.
+All classical random choices below use trusted fresh randomness,
+independent of the previously generated joint state, including Eve.
+
+\subsection{Preparation and measurement}
+\label{v024:02-protocol:s1}\label{rev:protocol-data}
+Let $n$ be a positive multiple of four, so that the $2n$ real quadrature
+values can be grouped into eight-dimensional blocks for multidimensional
+reconciliation.
+For a fixed modulation variance $V_A>0$, Alice independently draws complex
+amplitudes $\alpha_i$, $i=1,\ldots,n$, with probability density
+\begin{align}\label{eq:v024-02-protocol-01}
+ p(\alpha_i)=\frac{2}{\pi V_A}e^{-2|\alpha_i|^2/V_A},
+\end{align}
+and sends the coherent states
+$|\alpha_i\rangle$.
+We also define the source parameter
+$\lambda=\sqrt{V_A/(V_A+2)}\in(0,1)$.
+
+Bob's heterodyne outcomes are $\beta_i$. By convention, the vacuum quadrature variance is one. The data used for classical processing are
+\begin{align}\label{eq:records}
+ X_i=\overline{\alpha_i}/\lambda,\qquad
+ Y_i=\overline{\beta_i},\qquad X,Y\in\C^n.
+\end{align}
+A bar denotes complex conjugation, $\dagger$ the Hermitian adjoint, and
+$\|X\|^2=\sum_{i=1}^n|X_i|^2$ the squared Euclidean norm.
+
+The factor $1/\lambda$ puts Alice's record in heterodyne units. In the
+equivalent entanglement-based description, her outcome $X_i$ prepares
+the coherent state $|\lambda\overline{X_i}\rangle=|\alpha_i\rangle$
+on the transmitted mode~\cite[Secs.~2.2--2.3]{GCWTG03}. Thus $X_i$ and
+$\overline{Y_i}$ are the two parties' heterodyne outcomes on a bipartite
+state, with $\E|X_i|^2=1+V_A/2$.
+Conjugating Bob's outcome makes the optical symmetry used in the proof act
+in the same way on both records, $(X,Y)\mapsto(UX,UY)$, with $U$ unitary
+(Section~\ref{sec:statistics}).
+
+We model $X$ and $Y$ as continuous-valued records, while all public
+messages take values in finite alphabets.
+
+\subsection{Reconciliation and Bob's message}
+\label{v024:02-protocol:s2}\label{rev:block-norms}
+Bob aborts if his empirical energy $e_B=\|Y\|^2/n$ exceeds a fixed
+threshold $B_+>0$. Otherwise, he samples a uniform raw key
+$Z\in\{0,1\}^{2n}$ independently of the optical data. For each
+eight-dimensional real block of $Y$, multidimensional
+reconciliation~\cite{MD,JKL11} constructs an orthogonal transformation
+mapping its unit direction to the corner of the hypercube
+$\{\pm 1/\sqrt{8}\}^8$ (inscribed in the unit sphere of $\R^8$) whose
+sign pattern is given by the corresponding eight bits of $Z$. Bob
+conveys these rotations and the block norms through a finite-valued
+message $\Mrec$, using the quantisation specified in
+Appendix~\ref{app:reconciliation}.
+
+Fix integer lengths $m\ge0$ and $r\ge1$, and a binary parity-check matrix
+$H\in\{0,1\}^{m\times2n}$. Bob computes the $m$-bit syndrome $S=HZ$
+and an $r$-bit verification tag
+$h_V^{\mathrm{ver}}(Z)$. The seed $V$ is independent of $X,Y,Z$ and
+selects a hashing function from a two-universal family: for any two
+distinct input strings, the collision probability over $V$ is at most
+$2^{-r}$.
+Bob sends these quantities together in a single message:
+\begin{align}\label{eq:protocol-bob-message}
+ \bigl(\Mrec,S,V,h_V^{\mathrm{ver}}(Z)\bigr).
+\end{align}
+
+\subsection{Decoding, testing and key extraction}
+\label{v024:02-protocol:s4}\label{rev:reconstruction-purpose}
+Alice's decoder takes $(X,\Mrec,S)$ and returns a candidate $\widehat Z$
+or reports failure. If a candidate is returned, Alice uses it together
+with $\Mrec$ to reconstruct an approximation $\widehat Y$ to Bob's data.
+
+\label{v024:02-protocol:s3}\label{rev:protocol-moments}\label{rev:intervals}
+She computes her empirical energy $e_A=\|X\|^2/n$ and tests a normalised
+quadratic noise score
+\begin{align}\label{eq:score}
+ T(X,Y)=\frac{1}{n}\bigl(\|Y-aX\|^2+\delta\|X\|^2\bigr),
+\end{align}
+where $a\in\C$ is a linear-prediction coefficient and $\delta\ge0$ is an
+energy penalty, both fixed before transmission
+(Section~\ref{sec:gaussian-affine}). Because Bob sends only the quantised
+message $\Mrec$, Alice evaluates a conservative upper estimate
+$T_{\mathrm{up}}$ of $T(X,Y)$ from $X$ and $\widehat Y$, defined in
+Eq.~\eqref{eq:upper-score}. Its quantisation corrections guarantee
+$T(X,Y)\le T_{\mathrm{up}}$ whenever Bob's energy check passes and the
+decoded candidate is correct.
+
+Alice accepts precisely
+when decoding returned a candidate and
+\begin{align}\label{eq:v024-02-protocol-15}
+ h_V^{\mathrm{ver}}(\widehat Z)=h_V^{\mathrm{ver}}(Z),\qquad
+ e_A\le A_+,\qquad T_{\mathrm{up}}\le\tau,
+\end{align}
+where $A_+>0$ and $\tau>0$ are two additional thresholds of the protocol. 
+She sends a single acceptance or rejection symbol, with the same rejection
+message for every failure.
+
+\label{v024:02-protocol:s5}\label{rev:classical-postprocessing}
+On acceptance, a fresh independent public seed $f$ selects a hashing
+function $h_f:\{0,1\}^{2n}\to\{0,1\}^{\ell}$ from a two-universal
+family, where the fixed integer $\ell\ge0$ is the final key length, and
+the parties output
+\begin{align}\label{eq:protocol-final-keys}
+ K_A=h_f(\widehat Z),\qquad K_B=h_f(Z).
+\end{align}
+No privacy-amplification seed is announced on rejection.

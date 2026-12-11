@@ -1,0 +1,53 @@
+% Compact vector diagram for Section 5. Coordinates are in millimetres.
+% Palette unified with Figures 1--4 (~8.5 cm tall, fits cleanly as [!htbp]).
+\definecolor{diagblue}{RGB}{64,89,160}
+\definecolor{diagsienna}{RGB}{181,102,48}
+\definecolor{diagink}{RGB}{34,34,34}
+\begin{tikzpicture}[
+  x=1mm,y=1mm,
+  every node/.style={text=diagink},
+  state/.style={draw=diagblue!60,fill=diagblue!5,rounded corners=1.4mm,
+    line width=.65pt,minimum width=52mm,minimum height=8mm,
+    inner sep=1.6mm,align=center,font=\small},
+  proofstate/.style={draw=diagsienna!70,fill=diagsienna!6,dashed,rounded corners=1.4mm,
+    line width=.65pt,minimum width=52mm,minimum height=8mm,
+    inner sep=1.6mm,align=center,font=\small},
+  operation/.style={anchor=west,align=flush left,text width=95mm,
+    font=\footnotesize,inner sep=0pt},
+  flow/.style={-{Stealth[length=1.9mm,width=1.45mm]},draw=diagblue!75,
+    line width=.7pt},
+  proofflow/.style={-{Stealth[length=1.9mm,width=1.45mm]},draw=diagsienna!80,
+    dashed,line width=.7pt}
+]
+\node[state]      (input) at (27,0)     {$\widetilde\rho_{XYE}$};
+\node[state]      (rot)   at (27,-14.5) {$\widetilde\rho^{\mathrm{rot}}_{XYZ\Mrec E}$};
+\node[state]      (rec)   at (27,-29.5) {$\widetilde\rho^{\mathrm{rec}}_{XY\widehat Z Z\Mrec SVT_{\mathrm{ver}}E}$};
+\node[state]      (acc)   at (27,-45.5) {$\widetilde\rho^{\mathrm{acc}}_{XY\widehat Z ZQ_0}$};
+\node[proofstate] (ok)    at (27,-60)   {$\widetilde\rho^{\mathrm{ok}}_{XY\widehat Z ZQ_0}$};
+\node[proofstate] (key)   at (27,-74.5) {$\widetilde\rho_{K_AK_BQ}^{\mathrm{ok}}$};
+
+\draw[flow] (input) -- (rot);
+\node[operation] at (57,-7.25) {
+  Sample uniform $Z$ and form $\Mrec$ (quantised rotations and block norms).};
+
+\draw[flow] (rot) -- (rec);
+\node[operation] at (57,-22) {
+  Append syndrome $S$, seed $V$ and tag $t_{\mathrm{ver}}$;
+  decode $\widehat Z$ from $(X,\Mrec,S)$.};
+
+\draw[flow] (rec) -- (acc);
+\node[operation] at (57,-37.5) {
+  Restrict to acceptance ($e_A\le A_+$, $e_B\le B_+$, decoding succeeds,
+  $h_V^{\mathrm{ver}}(\widehat Z)=t_{\mathrm{ver}}$, $T_{\mathrm{up}}\le\tau$)
+  and retain the public accept flag $C_{\mathrm{acc}}$.};
+
+\draw[proofflow] (acc) -- (ok);
+\node[operation] at (57,-52.75) {
+  Restrict further to $\widehat Z=Z$ (proof-only selection;
+  $\mathsf{ok}=\mathsf{acc}\cap\{\widehat Z=Z\}\subseteq\mathcal A$).};
+
+\draw[flow] (ok) -- (key);
+\node[operation] at (57,-67.25) {
+  Announce independent seed $f$; set $K_A=h_f(\widehat Z)$,
+  $K_B=h_f(Z)$, $Q=Q_0F$; discard $X,Y,\widehat Z,Z$.};
+\end{tikzpicture}
