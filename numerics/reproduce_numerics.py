@@ -23,12 +23,14 @@ Dependencies: Python 3.9+, numpy (and matplotlib only for --figures).
 from __future__ import annotations
 
 import argparse
-from decimal import Decimal, ROUND_CEILING, ROUND_HALF_EVEN, localcontext
+from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_EVEN, localcontext
 import math
 from pathlib import Path
 import numpy as np
 
 _PREC = 60
+_EMIN = -999_999_999
+_EMAX = 999_999_999
 
 # ---------------------------------------------------------------------------
 # High-precision decimal math helpers (stdlib only, 60-digit precision)
@@ -141,7 +143,7 @@ def i8_capacity(snr: float) -> float:
         pdf = (w ** 3) * np.exp(-0.5 * w) / 96.0
         return pdf * _c_bin_vec(snr * w / 8.0)
 
-    return 2.0 * _quad_gl(integrand, 0.0, 60.0, panels=24)
+    return 2.0 * _quad_gl(integrand, 0.0, 120.0, panels=48)
 
 
 # ---------------------------------------------------------------------------
@@ -165,6 +167,8 @@ def evaluate_point(
     """Evaluate all finite-key budget terms, PSD-rounded witness, and error."""
     with localcontext() as ctx:
         ctx.prec = _PREC
+        ctx.Emin = _EMIN
+        ctx.Emax = _EMAX
         d_dec = Decimal(str(distance_km))
         n_dec = Decimal(n)
         xi_dec = Decimal(str(xi))
@@ -209,7 +213,10 @@ def evaluate_point(
         p_bin = k_dec / n_bin
         d_kl = p_bin * (p_bin / eta).ln() + (Decimal(1) - p_bin) * ((Decimal(1) - p_bin) / (Decimal(1) - eta)).ln()
         log_qbar = s_gam - r_cap + s_gam * (r_cap / s_gam).ln()
-        qbar = log_qbar.exp() if log_qbar > Decimal(-10000) else Decimal(0)
+        # Keep exact positive exponential bounds in extended-exponent Decimal
+        # (never clamp tails to zero; inflate slightly for outward safety).
+        ulp_pad = Decimal(1) + Decimal("1e-55")
+        qbar_half_upper = (log_qbar / 2).exp() * ulp_pad
 
         log_bnk = (
             Decimal(k_cut + 1).ln()
@@ -219,7 +226,9 @@ def evaluate_point(
             - Decimal(n - 3).ln()
         )
         log_eps_df = log_bnk - n_bin * d_kl
-        eps_df_bar = log_eps_df.exp() if log_eps_df > Decimal(-10000) else Decimal(0)
+        eps_df_upper = log_eps_df.exp() * ulp_pad
+        if eps_df_upper >= 1:
+            raise ValueError(f"Frame tail bound >= 1: {eps_df_upper}")
         log_m_eta = (
             Decimal(n - 1).ln()
             + Decimal(2) * Decimal(n - 2).ln()
@@ -227,7 +236,15 @@ def evaluate_point(
             - Decimal(12).ln()
             + Decimal(4) * (eta / (Decimal(1) - eta)).ln()
         )
-        log_c = log_m_eta - (Decimal(1) - eps_df_bar).ln()
+        # Round (1 - eps_df_upper) downward so -ln(1 - eps_df_upper) is strictly
+        # outward even when eps_df_upper << 10^-60.
+        with localcontext() as floor_ctx:
+            floor_ctx.prec = _PREC
+            floor_ctx.Emin = _EMIN
+            floor_ctx.Emax = _EMAX
+            floor_ctx.rounding = ROUND_FLOOR
+            one_minus_eps = Decimal(1) - eps_df_upper
+        log_c = log_m_eta - one_minus_eps.ln()
         log2_c = log_c / _LN2
 
         t = int((log_c + Decimal(8).ln() - Decimal(2) * eps_r.ln()).to_integral_value(rounding=ROUND_CEILING))
@@ -258,17 +275,17 @@ def evaluate_point(
             raise AssertionError(f"Conservative rounding failed at d={distance_km}, n={n}, xi={xi}")
 
         kappa_h = w_b_rnd
-        a_coef = -(w_re_rnd / 2) / kappa_h
-        mu0 = (w_a_rnd * s_a0 + w_b_rnd * s_b0 + w_re_rnd * zeta0) / kappa_h
-        b_rec = (
-            delta_r * b_plus.sqrt()
-            + delta_r * delta_r / 4
-            + Decimal(4) * abs(a_coef) * a_plus.sqrt()
+        # Round the weighted score threshold first, then normalise by kappa_h,
+        # matching the archived outward-rounded design convention.
+        mu0_h = w_a_rnd * s_a0 + w_b_rnd * s_b0 + w_re_rnd * zeta0
+        b_rec_h = (
+            kappa_h * (delta_r * b_plus.sqrt() + delta_r * delta_r / 4)
+            + Decimal(2) * abs(w_re_rnd) * a_plus.sqrt()
             * (delta_r / 2 + (Decimal(8) * b_plus).sqrt() / Decimal(j_dir))
         )
-        tau = _d_ceil_grid(mu0 * kp_sc + b_rec, h_grid)
+        tau_h = _d_ceil_grid(mu0_h * kp_sc + b_rec_h, h_grid)
         km_u = Decimal(1) - (Decimal(2 * u) / n_dec).sqrt()
-        chi_bar = _d_ceil_grid(c_rnd + kappa_h * (tau / km_u), h_grid)
+        chi_bar = _d_ceil_grid(c_rnd + tau_h / km_u, h_grid)
 
         delta_th = ((Decimal(2) + Decimal(2).sqrt()) * (n_dec * Decimal(t)).sqrt() + Decimal(t)) / _LN2
         pa_bits = Decimal(2) * _d_log2(Decimal(1) / eps_pa)
@@ -276,7 +293,7 @@ def evaluate_point(
         ell_real = Decimal(2) * n_dec - n_dec * chi_bar - Decimal(m) - Decimal(r_tag) - delta_th - log2_c - pa_bits
         rate_fin_signed = float(ell_real / n_dec)
         err_comp = Decimal(2) * ((log_c + max(_LN2 - Decimal(t), -Decimal(u))) / 2).exp()
-        sec_err = Decimal(2) * qbar.sqrt() + err_comp + (Decimal(2) ** -r_tag) + eps_pa / 2
+        sec_err = Decimal(2) * qbar_half_upper + err_comp + (Decimal(2) ** -r_tag) + eps_pa / 2
         if sec_err >= eps_dec:
             raise AssertionError(f"Security error {sec_err} >= {eps_dec} at d={distance_km}")
 
@@ -309,24 +326,6 @@ def evaluate_point(
         }
 
 
-def _table2_grid(d_max: int, eval_fn) -> tuple[np.ndarray, np.ndarray]:
-    """Table 2 grid: 1 km steps, with 0.1 km refinement near the cutoff."""
-    coarse = list(range(0, d_max + 1))
-    vals = {float(d): eval_fn(f"{d}.0") for d in coarse}
-    # Locate transition where rate drops below 1e-3 and refine in 0.1 km steps
-    last_pos = max((d for d in coarse if vals[float(d)] >= 1e-3), default=0)
-    lo = max(0, last_pos - 2)
-    hi = min(d_max, last_pos + 3)
-    for k in range(lo * 10, hi * 10 + 1):
-        d_str = f"{k // 10}.{k % 10}"
-        d_f = k / 10.0
-        if d_f not in vals:
-            vals[d_f] = eval_fn(d_str)
-    xs = np.array(sorted(vals.keys()))
-    ys = np.array([vals[float(x)] for x in xs])
-    return xs, ys
-
-
 def print_table1() -> None:
     res10 = evaluate_point("10.0", n=10**8, xi="0.01", target_eps="1e-10")
     res80 = evaluate_point("10.0", n=10**8, xi="0.01", target_eps="1e-80")
@@ -347,7 +346,7 @@ def print_table1() -> None:
     print(f"\nRetention at eps=1e-10: {100.0 * res10['rate_fin'] / res10['r_inf']:.2f}%")
     print(f"Security error (1e-10): {res10['sec_err']:.3e} (t={res10['t']}, u={res10['u']}, r={res10['r_tag']})")
     print(f"Security error (1e-80): {res80['sec_err']:.3e} (t={res80['t']}, u={res80['u']}, r={res80['r_tag']})")
-    print(f"Honest statistical rejection bound: < {res10['honest_rej']:.3e}")
+    print(f"Honest statistical rejection bound: {res10['honest_rej']:.4e} (< 8.32e-07)")
 
 
 def plot_figures(outdir: Path) -> None:
@@ -364,20 +363,28 @@ def plot_figures(outdir: Path) -> None:
         "grid.alpha": 0.22,
     })
 
-    # Figure 2: Block-length dependence (xi = 0.01, Table 2 grid up to 120 km)
+    # Common distance grid matching the archived figures (1 km + 0.1 km near crossings)
+    fine_windows = [(18, 19), (26, 27), (35, 36), (39, 41), (42, 44), (46, 48), (62, 63), (67, 68)]
+    common_tenths = {d * 10 for d in range(0, 121)}
+    for lo, hi in fine_windows:
+        common_tenths.update(range(lo * 10, hi * 10 + 1))
+    fig2_grid = [f"{k // 10}.{k % 10}" for k in sorted(common_tenths)]
+    fig3_grid = [f"{k // 10}.{k % 10}" for k in sorted(common_tenths) if k <= 500]
+
+    # Figure 2: Block-length dependence (xi = 0.01, common Table 2 grid up to 120 km)
     fig, ax = plt.subplots(figsize=(5.4, 3.6))
     palette_fig2 = [
         (10**7, "#4059A0", r"$n = 10^7$"),
         (10**8, "#1F8A8C", r"$n = 10^8$"),
         (10**9, "#B56630", r"$n = 10^9$"),
     ]
+    xs2 = np.array([float(d) for d in fig2_grid])
     for n_val, col, lbl in palette_fig2:
-        xs, ys = _table2_grid(120, lambda d, nv=n_val: float(evaluate_point(d, nv, "0.01")["rate_fin_signed"]))
-        mask = ys >= 1e-3
-        ax.semilogy(xs[mask], ys[mask], color=col, lw=1.7, label=lbl)
-    xs_inf, ys_inf = _table2_grid(120, lambda d: float(evaluate_point(d, 10**8, "0.01")["r_inf"]))
-    mask_inf = ys_inf >= 1e-3
-    ax.semilogy(xs_inf[mask_inf], ys_inf[mask_inf], color="#8E3B63", lw=1.6, ls="--", label=r"$n \to \infty$")
+        ys = np.array([float(evaluate_point(d, n_val, "0.01")["rate_fin"]) for d in fig2_grid])
+        ys_plot = np.where(ys > 0.0, ys, np.nan)
+        ax.semilogy(xs2, ys_plot, color=col, lw=1.7, label=lbl)
+    ys_inf = np.array([float(evaluate_point(d, 10**8, "0.01")["r_inf"]) for d in fig2_grid])
+    ax.semilogy(xs2, np.where(ys_inf > 0.0, ys_inf, np.nan), color="#8E3B63", lw=1.6, ls="--", label=r"$n \to \infty$")
     ax.set_xlim(0, 120)
     ax.set_ylim(1e-3, 1.0)
     ax.set_xlabel("Distance (km)")
@@ -387,7 +394,7 @@ def plot_figures(outdir: Path) -> None:
     fig.savefig(outdir / "block-length-rates.pdf")
     plt.close(fig)
 
-    # Figure 3: Excess-noise dependence (n = 10^8, Table 2 grid up to 50 km)
+    # Figure 3: Excess-noise dependence (n = 10^8, common Table 2 grid up to 50 km)
     fig, ax = plt.subplots(figsize=(5.4, 3.6))
     palette_fig3 = [
         ("0", "#4059A0", r"$\xi = 0$"),
@@ -395,10 +402,11 @@ def plot_figures(outdir: Path) -> None:
         ("0.01", "#B56630", r"$\xi = 0.01$"),
         ("0.02", "#8E3B63", r"$\xi = 0.02$"),
     ]
+    xs3 = np.array([float(d) for d in fig3_grid])
     for xi_str, col, lbl in palette_fig3:
-        xs, ys = _table2_grid(50, lambda d, xv=xi_str: float(evaluate_point(d, 10**8, xv)["rate_fin_signed"]))
-        mask = ys >= 1e-3
-        ax.semilogy(xs[mask], ys[mask], color=col, lw=1.7, label=lbl)
+        ys = np.array([float(evaluate_point(d, 10**8, xi_str)["rate_fin"]) for d in fig3_grid])
+        ys_plot = np.where(ys > 0.0, ys, np.nan)
+        ax.semilogy(xs3, ys_plot, color=col, lw=1.7, label=lbl)
     ax.set_xlim(0, 50)
     ax.set_ylim(1e-3, 1.0)
     ax.set_xlabel("Distance (km)")
