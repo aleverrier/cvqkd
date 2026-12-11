@@ -32,7 +32,8 @@ jobs:
           expected_files = manifest["files"]
           actual_lean = {str(p) for p in Path("formal").rglob("*.lean")}
           expected_lean = {k for k in expected_files if k.startswith("formal/")}
-          assert actual_lean == expected_lean, "formal/ Lean file inventory drifted"
+          allowed_aliases = {"formal/CVQKD/Main.lean"}
+          assert actual_lean == (expected_lean | allowed_aliases), "formal/ Lean file inventory drifted"
           for rel, expected in expected_files.items():
               actual = hashlib.sha256(Path(rel).read_bytes()).hexdigest()
               assert actual == expected, f"SHA-256 mismatch for {rel}"
@@ -62,7 +63,7 @@ jobs:
 
       - name: Check Python scripts syntax and absence of local home paths
         run: |
-          python3 -m py_compile scripts/*.py tools/proof-explorer/graph.py
+          python3 -m py_compile scripts/*.py tools/proof-explorer/graph.py numerics/*.py
           python3 - <<'PY'
           from pathlib import Path
 
@@ -104,8 +105,8 @@ jobs:
       - name: Fetch Mathlib/Physlib prebuilt caches
         run: lake exe cache get
 
-      - name: Build CVQKD.V035 endpoint closure
-        run: lake build CVQKD.V035
+      - name: Build CVQKD.Main and CVQKD.V035 endpoint closure
+        run: lake build CVQKD.Main CVQKD.V035
 
       - name: Verify principal endpoints and axiom closure
         run: |
@@ -117,6 +118,8 @@ jobs:
           text = Path("verify_endpoints.out").read_text()
           allowed = {"propext", "Classical.choice", "Quot.sound"}
           expected = [
+              "CVQKD.Main.finite_key_security",
+              "CVQKD.Main.finite_key_security_grid",
               "CVQKD.V035.integrated_finite_key_security",
               "CVQKD.V035.integrated_finite_key_security_grid",
               "CVQKD.V035.native_output_contract",
@@ -132,5 +135,7 @@ jobs:
           print("All principal endpoints depend only on standard Lean axioms.")
           PY
 
-      - name: Native Lean kernel replay on main theorem module
-        run: lake env leanchecker CVQKD.V035.IntegratedSecurity
+      - name: Native Lean kernel replay on main theorem modules
+        run: |
+          lake env leanchecker CVQKD.V035.IntegratedSecurity
+          lake env leanchecker CVQKD.Main

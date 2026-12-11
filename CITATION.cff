@@ -8,6 +8,7 @@ title: "Finite-key security of Gaussian-modulated CVQKD without active symmetris
 authors:
   - family-names: Leverrier
     given-names: Anthony
+    affiliation: "Inria Paris, France"
 repository-code: "https://github.com/aleverrier/cvqkd"
 url: "https://github.com/aleverrier/cvqkd"
 license: Apache-2.0
@@ -18,4 +19,5 @@ keywords:
   - Gaussian de Finetti theorem
   - Lean 4
   - formal verification
-version: "0.36"
+version: "1.0"
+date-released: "2026-12-11"

@@ -1,11 +1,20 @@
 \section{Photon cutoff, virtual recovery and truncated Gaussian frame}
 \label{app:energy}\label{app:finite-frame}\label{app:formulas}
 
-This appendix collects the explicit reduction constants in
-Theorem~\ref{thm:security}, proves the photon-cutoff trace-norm bound,
-justifies the finite virtual twirl and projected recovery channel of
-Section~\ref{sec:proof-strategy}, derives the truncated $SU(2,2)$ frame
-bound, and verifies the asymptotic scaling of the finite-size corrections.
+The goal of this appendix is to supply the optical and
+representation-theoretic ingredients used in
+Section~\ref{sec:proof-strategy} to build the Gaussian de Finetti
+expansion and return to the original records. Section~\ref{app:constants}
+defines the explicit cutoff tail $q$ and reduction coefficient $\cDF$
+entering Theorem~\ref{thm:security}; Section~\ref{app:cutoff-proof} proves
+the $2\sqrt q$ trace-norm error for truncating the $2n$ modes to at most
+$K$ photons; Section~\ref{app:recovery} justifies the finite virtual twirl,
+extends the purification recovery channel $\widehat{\mathcal R}$ to all of
+$E_0$, and verifies coordinate inversion; Section~\ref{app:frame-proof}
+derives the truncated $SU(2,2)$ Gaussian frame bound and dual-frame
+expansion~\eqref{eq:sketch-frame} (Lemma~\ref{lem:finite-frame}); and
+Section~\ref{app:scaling} checks that the resulting finite-size penalties
+per signal vanish asymptotically.
 
 \subsection{Explicit reduction constants}\label{app:constants}
 
@@ -35,10 +44,10 @@ scale, and admissibility requires $\epsDF<1$.
 
 \subsection{Photon-cutoff error}\label{app:cutoff-proof}
 
-Let $H_n=\Fock(\C_A^n\oplus\C_B^n)$ be the $2n$-mode optical Fock space,
+Let $\mathcal H_n=\Fock(\C_A^n\oplus\C_B^n)$ be the $2n$-mode optical Fock space,
 $E$ Eve's separable Hilbert space, and $\rho=\rho_{ABE}\ge0$ a
-trace-class operator on $H_n\otimes E$ with $\Tr\rho\le1$. Let $P_K$
-project onto at most $K$ photons in $H_n$, and set
+trace-class operator on $\mathcal H_n\otimes E$ with $\Tr\rho\le1$. Let $P_K$
+project onto at most $K$ photons in $\mathcal H_n$, and set
 $\rho_{ABE}^{\le K}=(P_K\otimes I_E)\rho(P_K\otimes I_E)$.
 
 On $d$ optical modes, define the energy-ball effect
@@ -71,49 +80,54 @@ $\|\mathcal M_w(\rho)(\alpha)-\mathcal M_w(P\rho P)(\alpha)\|_1
 since $\int m_A\le\Tr(A_P\rho A_P^\dagger)\le1$ by coherent-state
 resolution ($0\le A_P\le I$, $\Tr\rho\le1$) and $\int m_C\le q\Tr\rho\le q$
 by~\eqref{eq:high-energy-effect}.
-Taking $w=\boldsymbol1_{\mathcal A}$ under the measure-preserving
+Taking $w=\boldsymbol1_{\mathcal A}$ (since $(X,Y)\in\mathcal A$ implies
+$\|\alpha\|^2\le n(A_++B_+)=R$) under the measure-preserving
 correspondence $\alpha\leftrightarrow(X,\bar Y)$ gives
 $\|\rho_{XYE}^{\mathcal A}-\rho_{XYE}^{\le K,\mathcal A}\|_1\le 2\sqrt q$.
 
 \subsection{Finite virtual twirl, projected recovery and coordinate inversion}
 \label{app:recovery}\label{app:projected-recovery}
 
-Let $H_K=P_KH_n$, $E_0=\overline{H_n}$, $P_K^{\mathrm{can}}$ be the
-$K$-photon cutoff on $E_0$, $Q_K=\operatorname{ran}P_K^{\mathrm{can}}$,
-and $V:Q_K\hookrightarrow E_0$ be the isometric inclusion. For
-$U\in U(n)$, $W_U=V_U^A\otimes V_{\bar U}^B$ commutes with $P_K$.
-Because $\mathcal B(H_K)$ is finite dimensional, Carath\'eodory's
+Let $\mathcal H_n^{\le K}=P_K\mathcal H_n$ be the at-most-$K$-photon subspace of
+$\mathcal H_n$, let $E_0=\overline{\mathcal H_n}$ be its conjugate copy,
+let $\overline{\mathcal H_n^{\le K}}\subset E_0$ be the corresponding
+at-most-$K$-photon subspace spanned by the conjugate occupation states
+$|\bar l\rangle$ with at most $K$ photons, and let
+$V:\overline{\mathcal H_n^{\le K}}\hookrightarrow E_0$ be the isometric inclusion.
+For $U\in U(n)$, $W_U=V_U^A\otimes V_{\bar U}^B$ commutes with $P_K$.
+Because $\mathcal B(\mathcal H_n^{\le K})$ is finite dimensional, Carath\'eodory's
 theorem~\cite[Theorem~1.9]{Watrous18} represents Haar averaging on
-$H_K$ by a finite probability ensemble $(p_j,U_j)_{j\in\mathfrak T}$:
+$\mathcal H_n^{\le K}$ by a finite probability ensemble $(p_j,U_j)_{j\in\mathfrak T}$:
 $\int W_UOW_U^\dagger\,dU=\sum_{j\in\mathfrak T}p_jW_{U_j}OW_{U_j}^\dagger$
-for all $O\in\mathcal B(H_K)$, and hence on $H_K\otimes E$ by tensoring
-with $\id_E$.
+for all $O\in\mathcal B(\mathcal H_n^{\le K})$, and hence on $\mathcal H_n^{\le K}\otimes E$
+by tensoring with $\id_E$.
 
 Forming the flagged extension $\widehat\rho_{ABE\mathfrak T}$ and the
 canonical purification $|\Psi\rangle_{ABE_0}=\operatorname{vec}\sqrt{\widehat\rho_{AB}}$
 of Section~\ref{sec:proof-strategy}, standard vectorisation
 identities~\cite[Eqs.~(1.132)--(1.134)]{Watrous18} confirm that
-$|\Psi\rangle$ is supported on $H_K\otimes Q_K$ (total photon number at
-most $2K$), satisfies $\langle\Psi|\Psi\rangle=\Tr\rho_{ABE}^{\le K}\le1$,
-and is invariant under $W_U\otimes\overline{W_U}$.
+$|\Psi\rangle$ is supported on $\mathcal H_n^{\le K}\otimes\overline{\mathcal H_n^{\le K}}$
+(total photon number at most $2K$), satisfies
+$\langle\Psi|\Psi\rangle=\Tr\rho_{ABE}^{\le K}\le1$, and is invariant
+under $W_U\otimes\overline{W_U}$.
 
-Since $[\Psi]_{ABQ_K}$ and $\widehat\rho_{ABE\mathfrak T}$ share the
-marginal $\widehat\rho_{AB}$, there is a completely positive,
+Since $[\Psi]_{AB\overline{\mathcal H_n^{\le K}}}$ and $\widehat\rho_{ABE\mathfrak T}$
+share the marginal $\widehat\rho_{AB}$, there is a completely positive,
 trace-nonincreasing map
-$\mathcal R:\mathcal T_1(Q_K)\to\mathcal T_1(E\otimes\C^{\mathfrak T})$
+$\mathcal R:\mathcal T_1(\overline{\mathcal H_n^{\le K}})\to\mathcal T_1(E\otimes\C^{\mathfrak T})$
 with classical flag output satisfying
-$(\id_{AB}\otimes\mathcal R)([\Psi]_{ABQ_K})=\widehat\rho_{ABE\mathfrak T}$:
+$(\id_{AB}\otimes\mathcal R)([\Psi]_{AB\overline{\mathcal H_n^{\le K}}})=\widehat\rho_{ABE\mathfrak T}$:
 take $\mathcal R=0$ if $\rho_{ABE}^{\le K}=0$, and otherwise apply the
 channel-from-a-purification construction~\cite[Proposition~2.29]{Watrous18}
 followed by flag dephasing. Because the Gaussian vectors in the frame
-below need not lie in $Q_K$, extend recovery to all of $\mathcal T_1(E_0)$
-by
+below need not lie in $\overline{\mathcal H_n^{\le K}}$, extend recovery to all
+of $\mathcal T_1(E_0)$ by
 \begin{align}\label{eq:recovery}
  \widehat{\mathcal R}(T)&=\mathcal R(V^\dagger T V).
 \end{align}
 Then $\widehat{\mathcal R}$ is completely positive and trace
-nonincreasing, agrees with $\mathcal R$ on $Q_K$ (hence
-$(\id_{AB}\otimes\widehat{\mathcal R})([\Psi]_{ABE_0})=\widehat\rho_{ABE\mathfrak T}$),
+nonincreasing, agrees with $\mathcal R$ on $\overline{\mathcal H_n^{\le K}}$
+(hence $(\id_{AB}\otimes\widehat{\mathcal R})([\Psi]_{ABE_0})=\widehat\rho_{ABE\mathfrak T}$),
 and commutes with measurement on $AB$.
 
 To return from the measured purification $\Psi_{XYE_0}^{\mathcal A}$ and
@@ -135,9 +149,15 @@ preserves the Gaussian reference with $\Tr\sigma'_{\Lambda,E}\le1$.
 \subsection{Truncated \texorpdfstring{$SU(2,2)$}{SU(2,2)} Gaussian frame and dual expansion}
 \label{app:frame-proof}
 
-Regroup the four mode species $(A,B,A',B')$ of $H_n\otimes E_0$ into
-banks $(A,B')$ and $(B,A')$, which transform under $U$ and $\bar U$
-respectively. We recall three facts from Refs.~\cite{SU,GD}:
+The underlying $SU(2,2)$ Gaussian de Finetti theorem is proved in
+Refs.~\cite{GD,SU}; here we recall its three structural ingredients and
+derive the finite-truncation dual-frame expansion~\eqref{eq:reconstruction}
+with explicit constant $\cDF$ needed at the amplitude level in
+Section~\ref{sec:proof-strategy}. Regroup the four mode species
+$(A,B,A',B')$ of $\mathcal H_n\otimes E_0$ (where $A',B'$ are the
+auxiliary copies in $E_0$) into banks $(A,B')$ and $(B,A')$, which
+transform under $U$ and $\bar U$ respectively. We recall three facts from
+Refs.~\cite{SU,GD}:
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=3pt]
 \item By Ref.~\cite[Theorem~1]{SU}, the $(W_U\otimes\overline{W_U})$-invariant
 subspace $\mathcal P_n=\overline{\bigoplus_{k\ge0}\mathcal P_{n,k}}$

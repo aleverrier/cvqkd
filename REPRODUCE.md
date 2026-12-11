@@ -18,14 +18,14 @@ Install [elan](https://github.com/leanprover/elan) so that `lake` and `lean` aut
 # Fetch pinned third-party compiled caches (Mathlib/Physlib)
 lake exe cache get
 
-# Build the v0.35/v0.36 finite-key security closure (448 project modules)
-lake build CVQKD.V035
+# Build the finite-key security closure (448 frozen modules + CVQKD.Main alias)
+lake build CVQKD.Main CVQKD.V035
 
 # Verify principal endpoint types and print actual axioms
 lake env lean -DautoImplicit=false scripts/verify_endpoints.lean
 
-# Replay the main endpoint module in the official Lean kernel checker
-lake env leanchecker CVQKD.V035.IntegratedSecurity
+# Replay the main endpoint modules in the official Lean kernel checker
+lake env leanchecker CVQKD.Main
 ```
 
 To build the entire certified library (all 523 modules, including the concrete `22,123,320`-bit finite application in `CVQKD.Batched.Application`):
@@ -101,7 +101,20 @@ PY
 
 ---
 
-## 4. Rebuilding the v0.36 manuscript PDF
+## 4. Reproducing Table 1 and Figures 2–3
+
+Requires Python 3.9+ and `numpy` (plus `matplotlib` for `--figures`):
+
+```sh
+python3 numerics/reproduce_numerics.py --table
+python3 numerics/reproduce_numerics.py --figures --outdir numerics/output
+```
+
+Figure 1 is reproduced by `python3 paper/figures/generate_affine_holevo.py`.
+
+---
+
+## 5. Rebuilding the v0.36 manuscript PDF
 
 Requires a standard TeX Live installation (`pdflatex` with `tikz`, `microtype`, `amsmath`, `hyperref`, `booktabs`, etc.):
 
@@ -110,4 +123,4 @@ cd paper
 sh build.sh
 ```
 
-This compiles `paper/paper.tex` cleanly with zero LaTeX warnings to `paper/paper.pdf` (32 pages), matching `paper/CVQKD_v0_36.pdf`.
+This compiles `paper/paper.tex` cleanly with zero LaTeX warnings to `paper/paper.pdf` (33 pages), matching `paper/CVQKD_v0_36.pdf`.

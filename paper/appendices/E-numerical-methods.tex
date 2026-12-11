@@ -1,10 +1,22 @@
 \section{Numerical model and evaluation}\label{app:numerical-methods}
 
-We record the channel model, reconciliation prescription, scalar tail
-bounds and parameters used for Figures~\ref{fig:rate-distance}--\ref{fig:rate-noise}
-and Table~\ref{tab:loss-budget}.
+The goal of this appendix is to specify all channel, reconciliation and
+parameter choices needed to reproduce
+Figures~\ref{fig:rate-distance}--\ref{fig:rate-noise} and
+Table~\ref{tab:loss-budget} from Theorem~\ref{thm:security}.
+Section~\ref{app:channel-model} defines the fibre-channel moments and the
+eight-dimensional reconciliation capacity used to set the syndrome length
+$m$ and asymptotic reference rate $R_\infty$; Section~\ref{app:num-params}
+records the elementary Chernoff upper bounds on $q$ and $\epsDF$, the
+conservative grid-rounding rule for the tangent score, and the complete
+parameter list (Table~\ref{tab:curve-parameters}). A standalone Python
+script reproducing Table~\ref{tab:loss-budget}, the $\eps=10^{-80}$
+sensitivity check of Section~\ref{sec:discussion} and
+Figures~\ref{fig:rate-distance}--\ref{fig:rate-noise} from these formulas
+is provided in the accompanying repository
+(\url{https://github.com/aleverrier/cvqkd}).
 
-\subsection{Channel model and eight-dimensional reconciliation rate}
+\subsection{Channel model and eight-dimensional reconciliation rate}\label{app:channel-model}
 
 At fibre distance $d\ge0$ (in km) with attenuation $0.2$\,dB/km,
 modulation variance $V_A=2\lambda^2/(1-\lambda^2)$ and input-referred
@@ -40,7 +52,7 @@ reference rate are
  \end{aligned}
 \end{align}
 
-\subsection{Tail bounds, rounding and parameter choices}
+\subsection{Tail bounds, rounding and parameter choices}\label{app:num-params}
 
 Set $s=2n+K+1$, $N=n+K-3$ and $p=K/N$, and write
 $D(p\Vert\eta)=p\ln(p/\eta)+(1-p)\ln((1-p)/(1-\eta))$ for the binary
@@ -59,8 +71,8 @@ for $\xi>0$ and at the interior reference $\Sigma_*=\Sigma_0+n^{-1/2}I_2$
 for $\xi=0$. For numerical evaluation, they are rounded conservatively on
 a grid of step $h_{\mathrm{grid}}=10^{-12}$: $c_*$ is rounded upward,
 each diagonal entry of $M_{\mathrm H,*}$ is rounded upward plus one grid
-step, and each real/imaginary off-diagonal component is rounded to the
-nearest grid point. The increment $M_{\mathrm H}-M_{\mathrm H,*}$ then
+step, and the real and imaginary parts of $2(M_{\mathrm H,*})_{12}$ are
+rounded to the nearest grid point. The increment $M_{\mathrm H}-M_{\mathrm H,*}$ then
 has diagonal entries at least $h_{\mathrm{grid}}$ and off-diagonal
 modulus at most $h_{\mathrm{grid}}/\sqrt8$, so
 $M_{\mathrm H}-M_{\mathrm H,*}\succ0$ and the global Holevo bound is

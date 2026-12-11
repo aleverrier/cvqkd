@@ -1,12 +1,24 @@
 \section{Finite multidimensional reconciliation and score reconstruction}
 \label{app:reconciliation}
 
-We specify the quantised multidimensional reconciliation message $\Mrec$
-and bound the reconstruction error it introduces into Alice's upper score
-$T_{\mathrm{up}}$, establishing the inclusion $\mathsf{ok}\subseteq\mathcal A$
-used in Section~\ref{sec:security-goal}.
+The goal of this appendix is to define Bob's finite-alphabet
+reconciliation message $\Mrec$ and establish the three reconciliation
+properties used in the paper: (i)~under any isotropic Gaussian reference
+law on $Y$, the raw key $Z$ is uniform and independent of $\Mrec$
+(used in Section~\ref{sec:operator-goal} to bound the min-entropy before
+syndrome leakage); (ii)~whenever Bob's energy check passes and Alice
+decodes correctly, her conservative score satisfies $T(X,Y)\le T_{\mathrm{up}}$,
+establishing $\mathsf{ok}\subseteq\mathcal A$ in
+Section~\ref{v024:03-security-goal:s1}; and (iii)~the quantisation excess
+$T_{\mathrm{up}}-T(X,Y)$ is bounded by an explicit margin $b_{\mathrm{rec}}$
+used to control honest rejection probability. Section~\ref{app:rec-rotation}
+constructs the quantised eight-dimensional rotation and proves
+independence (Lemma~\ref{lem:reference-law});
+Section~\ref{app:rec-score} bounds the reconstruction error, defines
+$T_{\mathrm{up}}$, proves $\mathsf{ok}\subseteq\mathcal A$ and establishes
+the excess bound (Lemma~\ref{lem:score-reconstruction}).
 
-\subsection{Quantised eight-dimensional rotation}
+\subsection{Quantised eight-dimensional rotation}\label{app:rec-rotation}
 
 With $n\in4\N$, group Bob's record $Y\in\C^n\simeq\R^{2n}$ into
 $N_b=n/4$ real eight-dimensional blocks $y^{(b)}\in\R^8$, with norms
@@ -58,7 +70,7 @@ applying the deterministic quantisers~\eqref{eq:rec-quantisation} and
 taking the product over blocks yields $\mathcal K(\gamma_s)=u_Z\otimes q_{\Mrec}^s$.
 \end{proof}
 
-\subsection{Reconstruction error and conservative upper score}
+\subsection{Reconstruction error and conservative upper score}\label{app:rec-score}
 
 On the correct-guess branch $\widehat Z=Z$ passing Bob's norm test
 $\|Y\|^2\le nB_+$, no block radius is clipped since $r_b\le\sqrt{nB_+}\le r_{\max}$.
@@ -98,7 +110,7 @@ $T(X,Y)\le T_{\mathrm{up}}$ whenever $e_B\le B_+$ and $\widehat Z=Z$.
 Together with Alice's checks $e_A\le A_+$ and $T_{\mathrm{up}}\le\tau$,
 this proves the inclusion used in Section~\ref{sec:security-goal}:
 \begin{align}\label{eq:good-acceptance}
- \mathsf{ok}=\{\mathrm{accept}\}\cap\{\widehat Z=Z\}
+ \mathsf{ok}=\mathsf{acc}\cap\{\widehat Z=Z\}
  \subseteq\{(X,Y)\in\mathcal A\}.
 \end{align}
 

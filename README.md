@@ -3,7 +3,7 @@
 Lean 4 formalisation and accompanying manuscript (**v0.36**) for composable finite-key security of Gaussian-modulated heterodyne continuous-variable quantum key distribution (CVQKD) against general coherent attacks without active global symmetrisation.
 
 - **Paper (v0.36):** [CVQKD_v0_36.pdf](paper/CVQKD_v0_36.pdf) · [LaTeX sources](paper/)
-- **Main Lean endpoints:** [`CVQKD.V035.integrated_finite_key_security`](formal/CVQKD/V035/IntegratedSecurity.lean) and [`CVQKD.V035.integrated_finite_key_security_grid`](formal/CVQKD/V035/IntegratedSecurity.lean)
+- **Main Lean endpoints:** [`CVQKD.Main.finite_key_security`](formal/CVQKD/Main.lean) and [`CVQKD.Main.finite_key_security_grid`](formal/CVQKD/Main.lean) (unversioned aliases re-exporting [`CVQKD.V035.integrated_finite_key_security`](formal/CVQKD/V035/IntegratedSecurity.lean) and [`CVQKD.V035.integrated_finite_key_security_grid`](formal/CVQKD/V035/IntegratedSecurity.lean))
 - **Documentation:** [Scope and hypotheses](docs/SCOPE.md) · [Complete elaborated Lean types](docs/TYPES.md) · [Verification record](docs/VERIFICATION.md) · [Reproduction guide](REPRODUCE.md)
 
 ## Main formalised theorem
@@ -22,7 +22,7 @@ and the probability of acceptance with unequal final keys is at most $2^{-r}$.
 
 All Gaussian amplitude certificates, optical de Finetti / energy-cutoff reductions, full-record witnesses, classical leakage bounds, and infinite-dimensional operator leftover-hashing bounds are constructed and proved in Lean rather than supplied as hypotheses.
 
-> **Namespace note:** The principal endpoints retain their original verified namespace `CVQKD.V035` so that all 523 `.lean` source files under `formal/` and the dependency pins remain byte-for-byte identical to the checked formalisation snapshot `d631a86be4cb49d044f788b438cf7a977be824d8`. Manuscript **v0.36** corresponds to these exact finite-key theorems; see [docs/SCOPE.md](docs/SCOPE.md).
+> **Namespace note:** [`formal/CVQKD/Main.lean`](formal/CVQKD/Main.lean) provides clean unversioned aliases (`CVQKD.Main.finite_key_security` and `CVQKD.Main.finite_key_security_grid`) while keeping all 523 underlying `.lean` files under `formal/` and the dependency pins byte-for-byte identical to the checked formalisation snapshot `d631a86be4cb49d044f788b438cf7a977be824d8`. See [docs/SCOPE.md](docs/SCOPE.md).
 
 ## Quick verification
 
@@ -30,9 +30,9 @@ Install [elan](https://github.com/leanprover/elan) (which automatically selects 
 
 ```sh
 lake exe cache get
-lake build CVQKD.V035
+lake build CVQKD.Main CVQKD.V035
 lake env lean -DautoImplicit=false scripts/verify_endpoints.lean
-lake env leanchecker CVQKD.V035.IntegratedSecurity
+lake env leanchecker CVQKD.Main
 ```
 
 `scripts/verify_endpoints.lean` checks the principal theorem types and prints `#print axioms`, confirming dependence only on the three standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). See [REPRODUCE.md](REPRODUCE.md) for the full warning-strict 448-module rebuild, complete expression-graph axiom audit, and LaTeX paper build.
@@ -49,7 +49,8 @@ See [docs/SCOPE.md](docs/SCOPE.md) and [docs/VERIFICATION.md](docs/VERIFICATION.
 
 | Path | Contents |
 |---|---|
-| [`formal/`](formal/README.md) | Certified Lean 4 library (`CVQKD`, 523 `.lean` files, byte-identical to `d631a86b`) |
+| [`formal/`](formal/README.md) | Certified Lean 4 library (`CVQKD`, 523 frozen `.lean` files + `CVQKD/Main.lean` alias) |
+| [`numerics/`](numerics/README.md) | Lightweight Python script reproducing Table 1, the $\varepsilon=10^{-80}$ check, and Figures 2–3 |
 | [`paper/`](paper/README.md) | v0.36 manuscript LaTeX sources, figures, build script, and compiled PDF |
 | [`docs/`](docs/SCOPE.md) | Exact theorem scope, complete elaborated types (`TYPES.md`), and verification record |
 | [`evidence/`](evidence/README.md) | Frozen source SHA-256 manifest, compact final audit summary, and full `#print axioms` log (8,741 declarations) |
