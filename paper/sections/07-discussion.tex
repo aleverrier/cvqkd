@@ -46,14 +46,17 @@ require a replacement for the exact passive-rotation symmetry of the
 Gaussian source, with quantitative control of the resulting entropy cost.
 The asymptotic comparison alone does not provide that reduction.
 
-A recent preprint by Kamin, George, Burniston and
-Kanitschar~\cite{KGBK26} establishes composable finite-size security for
-discrete-modulated CVQKD against coherent attacks, using an
-infinite-dimensional marginal-constrained entropy accumulation theorem
-and rigorous dimension reduction. Their illustrated four-state protocol
-has substantially smaller finite-key rates than the Gaussian example
-here: at $10$ km and $n=10^8$, their Fig.~3 gives a few $10^{-2}$ bits per
-channel use, compared with $0.222$ in Table~\ref{tab:loss-budget}.
+For discrete-modulated CVQKD, composable finite-size security against
+coherent attacks has been established for binary modulation with digital
+signal processing~\cite{MMSK21} and for four-state protocols via entropy
+accumulation and dimension reduction~\cite{BPWFA24,PBALA25,NAAP26,KGBK26}.
+In particular, the recent preprint by Kamin, George, Burniston and
+Kanitschar~\cite{KGBK26}---using an infinite-dimensional
+marginal-constrained entropy accumulation theorem---illustrates a
+four-state protocol whose finite-key rates are substantially smaller than
+the Gaussian example here: at $10$ km and $n=10^8$, their Fig.~3 gives a
+few $10^{-2}$ bits per channel use, compared with $0.222$ in
+Table~\ref{tab:loss-budget}.
 This compares the reported examples, whose modulation, testing overhead,
 reconciliation assumptions and security parameters differ; their security
 parameter is $10^{-80}$, whereas Table~\ref{tab:loss-budget} uses
@@ -70,9 +73,12 @@ trusted-detector and finite-resolution models discussed above. Designing
 finite-message reconciliation codes that achieve the net efficiency
 assumed in the numerical examples is a separate task. The finite-key security and correctness bounds of
 Theorem~\ref{thm:security} are checked in Lean, including conservative
-coefficient rounding of the score; the exact scope of the formalisation
-and the auxiliary asymptotic statements left outside it are detailed in
-Appendix~\ref{app:formalisation}.
+coefficient rounding of the score; this complements the recent
+machine-checked verification of finite-key BB84 in Rocq~\cite{DJZZ26},
+extending end-to-end formal verification to continuous-variable protocols
+on infinite-dimensional Hilbert spaces. The exact scope of the
+formalisation and the auxiliary asymptotic statements left outside it are
+detailed in Appendix~\ref{app:formalisation}.
 
 \paragraph{AI disclosure.}
 This work began with the author asking OpenAI's GPT-6 Astra to audit the

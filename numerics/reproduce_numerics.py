@@ -10,7 +10,8 @@ Holevo caps are evaluated in 60-digit decimal arithmetic (Python stdlib
 `decimal`) so that cancellation near the pure-loss boundary (xi = 0) never
 breaks positive-semidefinite domination M_H - M_{H,*} > 0. Every operating
 point checks strict PSD domination and upward rounding of c, A_+, B_+, tau,
-and chi_bar explicitly.
+and chi_bar explicitly. (For strict interval-arithmetic enclosures rather than
+60-digit floating decimal arithmetic, use Arb/FLINT.)
 
 Usage:
     python3 numerics/reproduce_numerics.py --table
@@ -213,10 +214,10 @@ def evaluate_point(
         p_bin = k_dec / n_bin
         d_kl = p_bin * (p_bin / eta).ln() + (Decimal(1) - p_bin) * ((Decimal(1) - p_bin) / (Decimal(1) - eta)).ln()
         log_qbar = s_gam - r_cap + s_gam * (r_cap / s_gam).ln()
-        # Keep exact positive exponential bounds in extended-exponent Decimal
-        # (never clamp tails to zero; inflate slightly for outward safety).
-        ulp_pad = Decimal(1) + Decimal("1e-55")
-        qbar_half_upper = (log_qbar / 2).exp() * ulp_pad
+        # Keep exact positive exponential bounds in extended-exponent Decimal;
+        # add a generous 1e-45 pad in log space to cover 60-digit log cancellation.
+        log_pad = Decimal("1e-45")
+        qbar_half_upper = ((log_qbar + log_pad) / 2).exp()
 
         log_bnk = (
             Decimal(k_cut + 1).ln()
@@ -226,7 +227,7 @@ def evaluate_point(
             - Decimal(n - 3).ln()
         )
         log_eps_df = log_bnk - n_bin * d_kl
-        eps_df_upper = log_eps_df.exp() * ulp_pad
+        eps_df_upper = (log_eps_df + log_pad).exp()
         if eps_df_upper >= 1:
             raise ValueError(f"Frame tail bound >= 1: {eps_df_upper}")
         log_m_eta = (
@@ -236,15 +237,15 @@ def evaluate_point(
             - Decimal(12).ln()
             + Decimal(4) * (eta / (Decimal(1) - eta)).ln()
         )
-        # Round (1 - eps_df_upper) downward so -ln(1 - eps_df_upper) is strictly
-        # outward even when eps_df_upper << 10^-60.
+        # Round (1 - eps_df_upper) downward and pad log_c upward so log_c never
+        # underestimates ln(m_{n,eta} / (1 - eps_df)) due to 60-digit rounding.
         with localcontext() as floor_ctx:
             floor_ctx.prec = _PREC
             floor_ctx.Emin = _EMIN
             floor_ctx.Emax = _EMAX
             floor_ctx.rounding = ROUND_FLOOR
             one_minus_eps = Decimal(1) - eps_df_upper
-        log_c = log_m_eta - one_minus_eps.ln()
+        log_c = log_m_eta - one_minus_eps.ln() + log_pad
         log2_c = log_c / _LN2
 
         t = int((log_c + Decimal(8).ln() - Decimal(2) * eps_r.ln()).to_integral_value(rounding=ROUND_CEILING))
@@ -297,6 +298,7 @@ def evaluate_point(
         if sec_err >= eps_dec:
             raise AssertionError(f"Security error {sec_err} >= {eps_dec} at d={distance_km}")
 
+        ell_floor = max(0, int(ell_real.to_integral_value(rounding=ROUND_FLOOR)))
         return {
             "distance_km": float(d_dec),
             "n": n,
@@ -315,9 +317,9 @@ def evaluate_point(
             "ver_tag_per_sig": r_tag / n,
             "pa_per_sig": float(pa_bits / n_dec),
             "r_inf": r_inf,
-            "rate_fin": max(0.0, rate_fin_signed),
+            "rate_fin": ell_floor / n,
             "rate_fin_signed": rate_fin_signed,
-            "ell_floor": max(0, math.floor(float(ell_real))),
+            "ell_floor": ell_floor,
             "sec_err": float(sec_err),
             "honest_rej": math.exp(-v_score) + 2.0 * math.exp(-v_energy),
             "t": t,
