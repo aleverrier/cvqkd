@@ -5,6 +5,13 @@ Implements the exact channel model, eight-dimensional reconciliation capacity
 I_8(snr), Chernoff tail upper bounds, conservative tangent-score grid rounding,
 and finite-key rate formulas of Theorem 4.1 and Appendix E.
 
+All Holevo values, gradients, conservative grid roundings, thresholds, and
+Holevo caps are evaluated in 60-digit decimal arithmetic (Python stdlib
+`decimal`) so that cancellation near the pure-loss boundary (xi = 0) never
+breaks positive-semidefinite domination M_H - M_{H,*} > 0. Every operating
+point checks strict PSD domination and upward rounding of c, A_+, B_+, tau,
+and chi_bar explicitly.
+
 Usage:
     python3 numerics/reproduce_numerics.py --table
     python3 numerics/reproduce_numerics.py --figures --outdir numerics/output
@@ -16,18 +23,94 @@ Dependencies: Python 3.9+, numpy (and matplotlib only for --figures).
 from __future__ import annotations
 
 import argparse
+from decimal import Decimal, ROUND_CEILING, ROUND_HALF_EVEN, localcontext
 import math
 from pathlib import Path
 import numpy as np
 
+_PREC = 60
+
 # ---------------------------------------------------------------------------
-# Quadrature helpers (dependency-free composite Gauss-Legendre)
+# High-precision decimal math helpers (stdlib only, 60-digit precision)
+# ---------------------------------------------------------------------------
+
+def _d_ln2() -> Decimal:
+    with localcontext() as ctx:
+        ctx.prec = _PREC + 10
+        return Decimal(2).ln()
+
+
+_LN2 = _d_ln2()
+
+
+def _d_log2(x: Decimal) -> Decimal:
+    return x.ln() / _LN2
+
+
+def _d_ceil_grid(val: Decimal, step: Decimal) -> Decimal:
+    q = (val / step).to_integral_value(rounding=ROUND_CEILING)
+    return q * step
+
+
+def _d_round_grid(val: Decimal, step: Decimal) -> Decimal:
+    q = (val / step).to_integral_value(rounding=ROUND_HALF_EVEN)
+    return q * step
+
+
+# ---------------------------------------------------------------------------
+# Gaussian Holevo information and exact tangent gradient (Appendix A)
+# ---------------------------------------------------------------------------
+
+def thermal_entropy_bits_dec(x: Decimal) -> Decimal:
+    if x <= 0:
+        return Decimal(0)
+    return (x + 1) * _d_log2(x + 1) - x * _d_log2(x)
+
+
+def holevo_bits_dec(s_a: Decimal, s_b: Decimal, zeta: Decimal) -> Decimal:
+    with localcontext() as ctx:
+        ctx.prec = _PREC
+        d_val = ((s_a + s_b - 1) ** 2 - Decimal(4) * zeta * zeta).sqrt()
+        nu_p = d_val + abs(s_a - s_b)
+        nu_m = d_val - abs(s_a - s_b)
+        nu_c = Decimal(2) * s_a - 1 - Decimal(2) * zeta * zeta / s_b
+        return (
+            thermal_entropy_bits_dec((nu_p - 1) / 2)
+            + thermal_entropy_bits_dec((nu_m - 1) / 2)
+            - thermal_entropy_bits_dec((nu_c - 1) / 2)
+        )
+
+
+def holevo_gradient_bits_dec(
+    s_a: Decimal, s_b: Decimal, zeta: Decimal
+) -> tuple[Decimal, Decimal, Decimal]:
+    """Return exact (w_A, w_B, w_re) in 60-digit Decimal arithmetic at real zeta."""
+    with localcontext() as ctx:
+        ctx.prec = _PREC
+        x, y, z = s_a, s_b, zeta
+        d_val = ((x + y - 1) ** 2 - Decimal(4) * z * z).sqrt()
+        n1 = (d_val + x - y - 1) / 2
+        n2 = (d_val - x + y - 1) / 2
+        nc = (x * y - z * z) / y - 1
+        l1 = _d_log2(1 + Decimal(1) / n1)
+        l2 = _d_log2(1 + Decimal(1) / n2)
+        lc = _d_log2(1 + Decimal(1) / nc)
+        s_d = (x + y - 1) / d_val
+        w_a = (l1 * (s_d + 1) + l2 * (s_d - 1)) / 2 - lc
+        w_b = (l1 * (s_d - 1) + l2 * (s_d + 1)) / 2 - lc * (z * z) / (y * y)
+        w_re = Decimal(2) * z * (lc / y - (l1 + l2) / d_val)
+        return +w_a, +w_b, +w_re
+
+
+# ---------------------------------------------------------------------------
+# Eight-dimensional reconciliation capacity I_8(snr) (Appendix E.1)
 # ---------------------------------------------------------------------------
 
 _GL_X, _GL_W = np.polynomial.legendre.leggauss(48)
+_GH_X, _GH_W = np.polynomial.hermite.hermgauss(64)
 
 
-def _quad_gl(func, a: float, b: float, panels: int = 16) -> float:
+def _quad_gl(func, a: float, b: float, panels: int = 24) -> float:
     edges = np.linspace(a, b, panels + 1)
     total = 0.0
     for i in range(panels):
@@ -38,58 +121,12 @@ def _quad_gl(func, a: float, b: float, panels: int = 16) -> float:
     return total
 
 
-# ---------------------------------------------------------------------------
-# Gaussian Holevo information and exact tangent gradient (Appendix A)
-# ---------------------------------------------------------------------------
-
-def thermal_entropy_bits(x: float) -> float:
-    if x <= 0.0:
-        return 0.0
-    return (x + 1.0) * math.log2(x + 1.0) - x * math.log2(x)
-
-
-def holevo_bits(s_a: float, s_b: float, zeta: float) -> float:
-    d_val = math.sqrt((s_a + s_b - 1.0) ** 2 - 4.0 * zeta * zeta)
-    nu_p = d_val + abs(s_a - s_b)
-    nu_m = d_val - abs(s_a - s_b)
-    nu_c = 2.0 * s_a - 1.0 - 2.0 * zeta * zeta / s_b
-    return (
-        thermal_entropy_bits((nu_p - 1.0) / 2.0)
-        + thermal_entropy_bits((nu_m - 1.0) / 2.0)
-        - thermal_entropy_bits((nu_c - 1.0) / 2.0)
-    )
-
-
-def holevo_gradient_bits(s_a: float, s_b: float, zeta: float) -> tuple[float, float, float]:
-    """Return (d chi / d s_A, d chi / d s_B, d chi / d Re(zeta)) at real zeta."""
-    x, y, z = s_a, s_b, zeta
-    d_val = math.sqrt((x + y - 1.0) ** 2 - 4.0 * z * z)
-    n1 = (d_val + x - y - 1.0) / 2.0
-    n2 = (d_val - x + y - 1.0) / 2.0
-    nc = (x * y - z * z) / y - 1.0
-    l1 = math.log2(1.0 + 1.0 / n1)
-    l2 = math.log2(1.0 + 1.0 / n2)
-    lc = math.log2(1.0 + 1.0 / nc)
-    s_d = (x + y - 1.0) / d_val
-    w_a = 0.5 * l1 * (s_d + 1.0) + 0.5 * l2 * (s_d - 1.0) - lc
-    w_b = 0.5 * l1 * (s_d - 1.0) + 0.5 * l2 * (s_d + 1.0) - lc * (z * z) / (y * y)
-    w_re = 2.0 * z * (lc / y - (l1 + l2) / d_val)
-    return w_a, w_b, w_re
-
-
-# ---------------------------------------------------------------------------
-# Eight-dimensional reconciliation capacity I_8(snr) (Appendix E.1)
-# ---------------------------------------------------------------------------
-
 def _c_bin_vec(s_arr: np.ndarray) -> np.ndarray:
     """Vectorised binary-input AWGN capacity C_bin(s) in bits."""
-    # Gauss-Hermite integration over N ~ N(0, 1)
-    gh_x, gh_w = np.polynomial.hermite.hermgauss(64)
-    z = math.sqrt(2.0) * gh_x[None, :]          # (1, K)
-    w = gh_w[None, :] / math.sqrt(math.pi)      # (1, K)
-    s = np.maximum(s_arr[:, None], 0.0)         # (M, 1)
+    z = math.sqrt(2.0) * _GH_X[None, :]
+    w = _GH_W[None, :] / math.sqrt(math.pi)
+    s = np.maximum(s_arr[:, None], 0.0)
     arg = -2.0 * s - 2.0 * np.sqrt(s) * z
-    # Numerically stable log2(1 + exp(arg))
     log2_term = np.where(
         arg > 40.0,
         arg / math.log(2.0),
@@ -112,134 +149,187 @@ def i8_capacity(snr: float) -> float:
 # ---------------------------------------------------------------------------
 
 def evaluate_point(
-    distance_km: float,
+    distance_km: float | str,
     n: int,
-    xi: float,
-    v_a: float = 2.0,
-    beta_net: float = 0.90,
-    target_eps: float = 1e-10,
-    delta_r: float = 2.0 ** -18,
+    xi: float | str,
+    v_a: str = "2",
+    beta_net: str = "0.90",
+    target_eps: str = "1e-10",
+    delta_r: Decimal = Decimal(2) ** -18,
     j_dir: int = 2 ** 22,
-    r_max: float = float(2 ** 16),
-    h_grid: float = 1e-12,
-    v_score: float = 14.0,
-    v_energy: float = 49.0,
-) -> dict[str, float]:
-    """Evaluate all finite-key budget terms and security error at one distance."""
-    eta_ch = 10.0 ** (-0.02 * distance_km)
-    s_a0 = 1.0 + v_a / 2.0
-    s_b0 = 1.0 + eta_ch * (v_a + xi) / 2.0
-    zeta0 = 0.5 * math.sqrt(eta_ch * v_a * (v_a + 2.0))
-    snr = eta_ch * v_a / (2.0 + eta_ch * xi)
+    r_max: Decimal = Decimal(2 ** 16),
+    h_grid: Decimal = Decimal("1e-12"),
+    v_score: int = 14,
+    v_energy: int = 49,
+) -> dict[str, object]:
+    """Evaluate all finite-key budget terms, PSD-rounded witness, and error."""
+    with localcontext() as ctx:
+        ctx.prec = _PREC
+        d_dec = Decimal(str(distance_km))
+        n_dec = Decimal(n)
+        xi_dec = Decimal(str(xi))
+        va_dec = Decimal(v_a)
+        beta_dec = Decimal(beta_net)
+        eps_dec = Decimal(target_eps)
 
-    i8 = i8_capacity(snr)
-    m = math.ceil(n * (2.0 - beta_net * i8))
-    chi0 = holevo_bits(s_a0, s_b0, zeta0)
-    r_inf = max(0.0, beta_net * i8 - chi0)
+        eta_ch = Decimal(10) ** (Decimal("-0.02") * d_dec)
+        s_a0 = Decimal(1) + va_dec / 2
+        s_b0 = Decimal(1) + eta_ch * (va_dec + xi_dec) / 2
+        zeta0 = (eta_ch * va_dec * (va_dec + 2)).sqrt() / 2
+        snr = eta_ch * va_dec / (Decimal(2) + eta_ch * xi_dec)
 
-    kp_en = 1.0 + math.sqrt(2.0 * v_energy / n) + v_energy / n
-    kp_sc = 1.0 + math.sqrt(2.0 * v_score / n) + v_score / n
-    a_plus = s_a0 * kp_en
-    b_plus = s_b0 * kp_en
-    if r_max < math.sqrt(n * b_plus):
-        raise ValueError(f"r_max={r_max} < sqrt(n B_+)={math.sqrt(n * b_plus):.2f}")
+        i8 = i8_capacity(float(snr))
+        m = math.ceil(n * (2.0 - float(beta_dec) * i8))
+        chi0 = holevo_bits_dec(s_a0, s_b0, zeta0)
+        r_inf = max(0.0, float(beta_dec) * i8 - float(chi0))
 
-    k_cut = math.ceil(n * (a_plus + b_plus - 2.0 + 0.01))
-    o_param = k_cut / n + 0.1
-    eta = o_param / (1.0 + o_param)
+        kp_en = Decimal(1) + (Decimal(2 * v_energy) / n_dec).sqrt() + Decimal(v_energy) / n_dec
+        kp_sc = Decimal(1) + (Decimal(2 * v_score) / n_dec).sqrt() + Decimal(v_score) / n_dec
+        a_plus = _d_ceil_grid(s_a0 * kp_en, h_grid)
+        b_plus = _d_ceil_grid(s_b0 * kp_en, h_grid)
+        if r_max < (n_dec * b_plus).sqrt():
+            raise ValueError(f"r_max={r_max} < sqrt(n B_+)={(n_dec * b_plus).sqrt()}")
 
-    eps_r = target_eps / 2.0
-    eps_pa = target_eps / 2.0
-    r_tag = math.ceil(math.log2(4.0 / target_eps)) if target_eps != 1e-10 else 36
+        k_cut = int((n_dec * (a_plus + b_plus - Decimal(2) + Decimal("0.01"))).to_integral_value(rounding=ROUND_CEILING))
+        k_dec = Decimal(k_cut)
+        o_param = k_dec / n_dec + Decimal("0.1")
+        eta = o_param / (Decimal(1) + o_param)
 
-    r_cap = n * (a_plus + b_plus)
-    s_gam = 2 * n + k_cut + 1
-    n_bin = n + k_cut - 3
-    p_bin = k_cut / n_bin
-    d_kl = p_bin * math.log(p_bin / eta) + (1.0 - p_bin) * math.log((1.0 - p_bin) / (1.0 - eta))
-    log_qbar = s_gam - r_cap + s_gam * math.log(r_cap / s_gam)
-    qbar = math.exp(log_qbar) if log_qbar > -700.0 else 0.0
+        eps_r = eps_dec / 2
+        eps_pa = eps_dec / 2
+        r_tag = (
+            36
+            if eps_dec == Decimal("1e-10")
+            else int(_d_log2(Decimal(4) / eps_dec).to_integral_value(rounding=ROUND_CEILING))
+        )
 
-    log_bnk = (
-        math.log(k_cut + 1)
-        + 2.0 * math.log(n + k_cut - 1)
-        + 2.0 * math.log(n + k_cut - 2)
-        - math.log(n - 1)
-        - math.log(n - 3)
-    )
-    log_eps_df = log_bnk - n_bin * d_kl
-    eps_df_bar = math.exp(log_eps_df) if log_eps_df > -700.0 else 0.0
-    log_m_eta = (
-        math.log(n - 1)
-        + 2.0 * math.log(n - 2)
-        + math.log(n - 3)
-        - math.log(12.0)
-        + 4.0 * math.log(eta / (1.0 - eta))
-    )
-    log_c = log_m_eta - math.log1p(-eps_df_bar)
-    log2_c = log_c / math.log(2.0)
+        r_cap = n_dec * (a_plus + b_plus)
+        s_gam = Decimal(2 * n + k_cut + 1)
+        n_bin = Decimal(n + k_cut - 3)
+        p_bin = k_dec / n_bin
+        d_kl = p_bin * (p_bin / eta).ln() + (Decimal(1) - p_bin) * ((Decimal(1) - p_bin) / (Decimal(1) - eta)).ln()
+        log_qbar = s_gam - r_cap + s_gam * (r_cap / s_gam).ln()
+        qbar = log_qbar.exp() if log_qbar > Decimal(-10000) else Decimal(0)
 
-    t = math.ceil(log_c + math.log(8.0) - 2.0 * math.log(eps_r))
-    u = math.ceil(log_c + math.log(48.0) - 2.0 * math.log(eps_r))
-    if not (0 < u < n / 2):
-        raise ValueError(f"Admissibility failed: u={u} not in (0, n/2)")
+        log_bnk = (
+            Decimal(k_cut + 1).ln()
+            + Decimal(2) * Decimal(n + k_cut - 1).ln()
+            + Decimal(2) * Decimal(n + k_cut - 2).ln()
+            - Decimal(n - 1).ln()
+            - Decimal(n - 3).ln()
+        )
+        log_eps_df = log_bnk - n_bin * d_kl
+        eps_df_bar = log_eps_df.exp() if log_eps_df > Decimal(-10000) else Decimal(0)
+        log_m_eta = (
+            Decimal(n - 1).ln()
+            + Decimal(2) * Decimal(n - 2).ln()
+            + Decimal(n - 3).ln()
+            - Decimal(12).ln()
+            + Decimal(4) * (eta / (Decimal(1) - eta)).ln()
+        )
+        log_c = log_m_eta - (Decimal(1) - eps_df_bar).ln()
+        log2_c = log_c / _LN2
 
-    # Reference point and conservative grid rounding (Appendices A.3 & E.2)
-    s_a_ref, s_b_ref = (s_a0, s_b0) if xi > 0.0 else (s_a0 + n ** -0.5, s_b0 + n ** -0.5)
-    w_a, w_b, w_re = holevo_gradient_bits(s_a_ref, s_b_ref, zeta0)
-    c_star = holevo_bits(s_a_ref, s_b_ref, zeta0) - (w_a * s_a_ref + w_b * s_b_ref + w_re * zeta0)
+        t = int((log_c + Decimal(8).ln() - Decimal(2) * eps_r.ln()).to_integral_value(rounding=ROUND_CEILING))
+        u = int((log_c + Decimal(48).ln() - Decimal(2) * eps_r.ln()).to_integral_value(rounding=ROUND_CEILING))
+        if not (0 < u < n / 2):
+            raise ValueError(f"Admissibility failed: u={u} not in (0, n/2)")
 
-    c_rnd = math.ceil(c_star / h_grid) * h_grid
-    w_a_rnd = (math.ceil(w_a / h_grid) + 1) * h_grid
-    w_b_rnd = (math.ceil(w_b / h_grid) + 1) * h_grid
-    w_re_rnd = round(w_re / h_grid) * h_grid
+        # Reference point and conservative grid rounding (Appendices A.3 & E.2)
+        if xi_dec > 0:
+            s_a_ref, s_b_ref = s_a0, s_b0
+        else:
+            shift = Decimal(1) / n_dec.sqrt()
+            s_a_ref, s_b_ref = s_a0 + shift, s_b0 + shift
 
-    kappa_h = w_b_rnd
-    a_coef = -(w_re_rnd / 2.0) / kappa_h
-    mu0 = (w_a_rnd * s_a0 + w_b_rnd * s_b0 + w_re_rnd * zeta0) / kappa_h
-    b_rec = (
-        delta_r * math.sqrt(b_plus)
-        + 0.25 * (delta_r ** 2)
-        + 4.0 * abs(a_coef) * math.sqrt(a_plus) * (0.5 * delta_r + math.sqrt(8.0 * b_plus) / j_dir)
-    )
-    tau = mu0 * kp_sc + b_rec
-    km_u = 1.0 - math.sqrt(2.0 * u / n)
-    chi_bar = c_rnd + kappa_h * (tau / km_u)
+        w_a, w_b, w_re = holevo_gradient_bits_dec(s_a_ref, s_b_ref, zeta0)
+        c_star = holevo_bits_dec(s_a_ref, s_b_ref, zeta0) - (w_a * s_a_ref + w_b * s_b_ref + w_re * zeta0)
 
-    delta_th = ((2.0 + math.sqrt(2.0)) * math.sqrt(n * t) + t) / math.log(2.0)
-    pa_bits = 2.0 * math.log2(1.0 / eps_pa)
+        c_rnd = _d_ceil_grid(c_star, h_grid)
+        w_a_rnd = _d_ceil_grid(w_a, h_grid) + h_grid
+        w_b_rnd = _d_ceil_grid(w_b, h_grid) + h_grid
+        w_re_rnd = _d_round_grid(w_re, h_grid)
 
-    rate_fin = 2.0 - m / n - chi_bar - (r_tag + delta_th + log2_c + pa_bits) / n
-    err_comp = 2.0 * math.exp(0.5 * (log_c + max(math.log(2.0) - t, -u)))
-    sec_err = 2.0 * math.sqrt(qbar) + err_comp + (2.0 ** -r_tag) + 0.5 * eps_pa
+        # Verify strict PSD domination M_H - M_{H,*} > 0 and c >= c_*
+        da = w_a_rnd - w_a
+        db = w_b_rnd - w_b
+        d_off = (w_re_rnd - w_re) / 2
+        if not (c_rnd >= c_star and da >= h_grid and db >= h_grid and da * db - d_off * d_off > 0):
+            raise AssertionError(f"Conservative rounding failed at d={distance_km}, n={n}, xi={xi}")
 
-    return {
-        "distance_km": distance_km,
-        "n": n,
-        "xi": xi,
-        "target_eps": target_eps,
-        "syndrome_per_sig": m / n,
-        "chi0": chi0,
-        "chi_bar": chi_bar,
-        "holevo_inflation": chi_bar - chi0,
-        "smoothing_per_sig": delta_th / n,
-        "df_per_sig": log2_c / n,
-        "ver_tag_per_sig": r_tag / n,
-        "pa_per_sig": pa_bits / n,
-        "r_inf": r_inf,
-        "rate_fin": max(0.0, rate_fin),
-        "rate_fin_signed": rate_fin,
-        "sec_err": sec_err,
-        "honest_rej": math.exp(-v_score) + 2.0 * math.exp(-v_energy),
-        "t": t,
-        "u": u,
-        "r_tag": r_tag,
-    }
+        kappa_h = w_b_rnd
+        a_coef = -(w_re_rnd / 2) / kappa_h
+        mu0 = (w_a_rnd * s_a0 + w_b_rnd * s_b0 + w_re_rnd * zeta0) / kappa_h
+        b_rec = (
+            delta_r * b_plus.sqrt()
+            + delta_r * delta_r / 4
+            + Decimal(4) * abs(a_coef) * a_plus.sqrt()
+            * (delta_r / 2 + (Decimal(8) * b_plus).sqrt() / Decimal(j_dir))
+        )
+        tau = _d_ceil_grid(mu0 * kp_sc + b_rec, h_grid)
+        km_u = Decimal(1) - (Decimal(2 * u) / n_dec).sqrt()
+        chi_bar = _d_ceil_grid(c_rnd + kappa_h * (tau / km_u), h_grid)
+
+        delta_th = ((Decimal(2) + Decimal(2).sqrt()) * (n_dec * Decimal(t)).sqrt() + Decimal(t)) / _LN2
+        pa_bits = Decimal(2) * _d_log2(Decimal(1) / eps_pa)
+
+        ell_real = Decimal(2) * n_dec - n_dec * chi_bar - Decimal(m) - Decimal(r_tag) - delta_th - log2_c - pa_bits
+        rate_fin_signed = float(ell_real / n_dec)
+        err_comp = Decimal(2) * ((log_c + max(_LN2 - Decimal(t), -Decimal(u))) / 2).exp()
+        sec_err = Decimal(2) * qbar.sqrt() + err_comp + (Decimal(2) ** -r_tag) + eps_pa / 2
+        if sec_err >= eps_dec:
+            raise AssertionError(f"Security error {sec_err} >= {eps_dec} at d={distance_km}")
+
+        return {
+            "distance_km": float(d_dec),
+            "n": n,
+            "xi": float(xi_dec),
+            "target_eps": float(eps_dec),
+            "w_b_exact": str(w_b),
+            "w_b_rounded": str(w_b_rnd),
+            "c_rounded": str(c_rnd),
+            "chi_bar_rounded": str(chi_bar),
+            "syndrome_per_sig": m / n,
+            "chi0": float(chi0),
+            "chi_bar": float(chi_bar),
+            "holevo_inflation": float(chi_bar - chi0),
+            "smoothing_per_sig": float(delta_th / n_dec),
+            "df_per_sig": float(log2_c / n_dec),
+            "ver_tag_per_sig": r_tag / n,
+            "pa_per_sig": float(pa_bits / n_dec),
+            "r_inf": r_inf,
+            "rate_fin": max(0.0, rate_fin_signed),
+            "rate_fin_signed": rate_fin_signed,
+            "ell_floor": max(0, math.floor(float(ell_real))),
+            "sec_err": float(sec_err),
+            "honest_rej": math.exp(-v_score) + 2.0 * math.exp(-v_energy),
+            "t": t,
+            "u": u,
+            "r_tag": r_tag,
+        }
+
+
+def _table2_grid(d_max: int, eval_fn) -> tuple[np.ndarray, np.ndarray]:
+    """Table 2 grid: 1 km steps, with 0.1 km refinement near the cutoff."""
+    coarse = list(range(0, d_max + 1))
+    vals = {float(d): eval_fn(f"{d}.0") for d in coarse}
+    # Locate transition where rate drops below 1e-3 and refine in 0.1 km steps
+    last_pos = max((d for d in coarse if vals[float(d)] >= 1e-3), default=0)
+    lo = max(0, last_pos - 2)
+    hi = min(d_max, last_pos + 3)
+    for k in range(lo * 10, hi * 10 + 1):
+        d_str = f"{k // 10}.{k % 10}"
+        d_f = k / 10.0
+        if d_f not in vals:
+            vals[d_f] = eval_fn(d_str)
+    xs = np.array(sorted(vals.keys()))
+    ys = np.array([vals[float(x)] for x in xs])
+    return xs, ys
 
 
 def print_table1() -> None:
-    res10 = evaluate_point(distance_km=10.0, n=10**8, xi=0.01, target_eps=1e-10)
-    res80 = evaluate_point(distance_km=10.0, n=10**8, xi=0.01, target_eps=1e-80)
+    res10 = evaluate_point("10.0", n=10**8, xi="0.01", target_eps="1e-10")
+    res80 = evaluate_point("10.0", n=10**8, xi="0.01", target_eps="1e-80")
 
     print("=== Table 1: Key-rate budget at 10 km (n = 10^8, V_A = 2, xi = 0.01, beta_net = 0.90) ===")
     print(f"{'Contribution':44s} {'Asymptotic':>12s} {'eps=1e-10':>12s} {'eps=1e-80':>12s}")
@@ -274,17 +364,20 @@ def plot_figures(outdir: Path) -> None:
         "grid.alpha": 0.22,
     })
 
-    # Figure 2: Block-length dependence (xi = 0.01)
-    dists_fig2 = np.linspace(0.0, 115.0, 231)
+    # Figure 2: Block-length dependence (xi = 0.01, Table 2 grid up to 120 km)
     fig, ax = plt.subplots(figsize=(5.4, 3.6))
-    palette_fig2 = [(10**7, "#4059A0", r"$n = 10^7$"), (10**8, "#1F8A8C", r"$n = 10^8$"), (10**9, "#B56630", r"$n = 10^9$")]
+    palette_fig2 = [
+        (10**7, "#4059A0", r"$n = 10^7$"),
+        (10**8, "#1F8A8C", r"$n = 10^8$"),
+        (10**9, "#B56630", r"$n = 10^9$"),
+    ]
     for n_val, col, lbl in palette_fig2:
-        ys = [evaluate_point(float(d), n_val, 0.01)["rate_fin_signed"] for d in dists_fig2]
-        mask = np.array(ys) >= 1e-3
-        ax.semilogy(dists_fig2[mask], np.array(ys)[mask], color=col, lw=1.7, label=lbl)
-    ys_inf = [evaluate_point(float(d), 10**8, 0.01)["r_inf"] for d in dists_fig2]
-    mask_inf = np.array(ys_inf) >= 1e-3
-    ax.semilogy(dists_fig2[mask_inf], np.array(ys_inf)[mask_inf], color="#8E3B63", lw=1.6, ls="--", label=r"$n \to \infty$")
+        xs, ys = _table2_grid(120, lambda d, nv=n_val: float(evaluate_point(d, nv, "0.01")["rate_fin_signed"]))
+        mask = ys >= 1e-3
+        ax.semilogy(xs[mask], ys[mask], color=col, lw=1.7, label=lbl)
+    xs_inf, ys_inf = _table2_grid(120, lambda d: float(evaluate_point(d, 10**8, "0.01")["r_inf"]))
+    mask_inf = ys_inf >= 1e-3
+    ax.semilogy(xs_inf[mask_inf], ys_inf[mask_inf], color="#8E3B63", lw=1.6, ls="--", label=r"$n \to \infty$")
     ax.set_xlim(0, 120)
     ax.set_ylim(1e-3, 1.0)
     ax.set_xlabel("Distance (km)")
@@ -294,14 +387,18 @@ def plot_figures(outdir: Path) -> None:
     fig.savefig(outdir / "block-length-rates.pdf")
     plt.close(fig)
 
-    # Figure 3: Excess-noise dependence (n = 10^8)
-    dists_fig3 = np.linspace(0.0, 50.0, 201)
+    # Figure 3: Excess-noise dependence (n = 10^8, Table 2 grid up to 50 km)
     fig, ax = plt.subplots(figsize=(5.4, 3.6))
-    palette_fig3 = [(0.0, "#4059A0", r"$\xi = 0$"), (0.005, "#1F8A8C", r"$\xi = 0.005$"), (0.01, "#B56630", r"$\xi = 0.01$"), (0.02, "#8E3B63", r"$\xi = 0.02$")]
-    for xi_val, col, lbl in palette_fig3:
-        ys = [evaluate_point(float(d), 10**8, xi_val)["rate_fin_signed"] for d in dists_fig3]
-        mask = np.array(ys) >= 1e-3
-        ax.semilogy(dists_fig3[mask], np.array(ys)[mask], color=col, lw=1.7, label=lbl)
+    palette_fig3 = [
+        ("0", "#4059A0", r"$\xi = 0$"),
+        ("0.005", "#1F8A8C", r"$\xi = 0.005$"),
+        ("0.01", "#B56630", r"$\xi = 0.01$"),
+        ("0.02", "#8E3B63", r"$\xi = 0.02$"),
+    ]
+    for xi_str, col, lbl in palette_fig3:
+        xs, ys = _table2_grid(50, lambda d, xv=xi_str: float(evaluate_point(d, 10**8, xv)["rate_fin_signed"]))
+        mask = ys >= 1e-3
+        ax.semilogy(xs[mask], ys[mask], color=col, lw=1.7, label=lbl)
     ax.set_xlim(0, 50)
     ax.set_ylim(1e-3, 1.0)
     ax.set_xlabel("Distance (km)")

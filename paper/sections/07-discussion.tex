@@ -25,11 +25,12 @@ passive $U(n)$ symmetry is preserved. Mode-independent linear detector
 imperfections, such as fixed detection efficiency and trusted electronic
 noise, commute with passive linear optics, so extending the Gaussian de
 Finetti reduction is in principle straightforward once the Holevo bound
-and energy test are adapted. Finite analogue-to-digital resolution or
-range clipping at the receiver can likewise be absorbed into the classical
-postprocessing interface---much like the quantised reconciliation message
-$\Mrec$---provided the energy caps keep saturation negligible and the
-score is evaluated conservatively. By contrast, preparation imperfections
+and energy test are adapted. Finite analogue-to-digital resolution or range clipping at the receiver
+can likewise be analysed after the optical symmetry step, though doing so
+is not automatic: quantising $Y$ before reconciliation requires re-proving
+target--announcement independence (or bounding the resulting leakage, for
+instance on zero-radius blocks) and accounting for the underlying optical
+energy on range overflow. By contrast, preparation imperfections
 that break exact $U(n)$ invariance across the $n$ optical modes, such as
 modulator nonlinearities, finite-bandwidth inter-symbol correlations or
 discrete constellations, require replacing or quantitatively approximating
@@ -57,7 +58,7 @@ This compares the reported examples, whose modulation, testing overhead,
 reconciliation assumptions and security parameters differ; their security
 parameter is $10^{-80}$, whereas Table~\ref{tab:loss-budget} uses
 $10^{-10}$. Tightening our Table~\ref{tab:loss-budget} design to security
-parameter $10^{-80}$ (by increasing $t$, $u$ and $r$ while keeping the
+parameter $10^{-80}$ (by tightening $t$, $u$, $r$ and $\epsPA$ while keeping the
 optical and reconciliation parameters fixed) reduces the rate only
 modestly, from $0.222$ to $0.201$ bits per signal. It leaves open whether
 a Gaussian-optimality-based approach can give tighter finite-key bounds

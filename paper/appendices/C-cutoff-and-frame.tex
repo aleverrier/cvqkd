@@ -117,8 +117,12 @@ trace-nonincreasing map
 $\mathcal R:\mathcal T_1(\overline{\mathcal H_n^{\le K}})\to\mathcal T_1(E\otimes\C^{\mathfrak T})$
 with classical flag output satisfying
 $(\id_{AB}\otimes\mathcal R)([\Psi]_{AB\overline{\mathcal H_n^{\le K}}})=\widehat\rho_{ABE\mathfrak T}$:
-take $\mathcal R=0$ if $\rho_{ABE}^{\le K}=0$, and otherwise apply the
-channel-from-a-purification construction~\cite[Proposition~2.29]{Watrous18}
+take $\mathcal R=0$ if $\rho_{ABE}^{\le K}=0$, and otherwise purify the
+flagged trace-class extension $\widehat\rho_{ABE\mathfrak T}$ on a
+separable ancilla $E'$, map the finite-rank Schmidt support of
+$\widehat\rho_{AB}$ in $\overline{\mathcal H_n^{\le K}}$ isometrically
+onto the corresponding Schmidt vectors in $E\otimes\C^{\mathfrak T}\otimes E'$
+(extending by zero on its orthogonal complement), and trace out $E'$
 followed by flag dephasing. Because the Gaussian vectors in the frame
 below need not lie in $\overline{\mathcal H_n^{\le K}}$, extend recovery to all
 of $\mathcal T_1(E_0)$ by
